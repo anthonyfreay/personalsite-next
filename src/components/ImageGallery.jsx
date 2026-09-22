@@ -30,6 +30,33 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
     src: image.hdSrc
   }));
 
+  /*
+    With captions on, the lightbox repeats the hover label on the open photo -
+    on every device, since it is the only place a touch visitor sees the name.
+    It replaces the default image slide because the caption has to sit inside
+    the white frame, and the default slide gives no element sized to the
+    photo: the image is letterboxed inside a full-viewport container.
+
+    The frame shrink-wraps the image, which is capped at the slide rect the
+    same way the default slide caps it - so no upscaling past the file's own
+    size. It must not depend on manifest width/height: most /live entries
+    predate those fields, and gating on them left most photos unlabelled.
+  */
+  const renderSlide = useCallback(({ slide, rect }) => {
+    const label = slide.caption ?? slide.alt;
+    if (!label) return undefined;
+    return (
+      <div
+        className={styles.lightboxFrame}
+        style={{ '--slide-w': `${rect.width}px`, '--slide-h': `${rect.height}px` }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- lightbox HD file, optimizer is off */}
+        <img src={slide.src} alt={slide.alt} draggable={false} />
+        <span className={styles.lightboxCaption} aria-hidden="true">{label}</span>
+      </div>
+    );
+  }, []);
+
   return (
     <div>
       <div className={styles.gallery}>
@@ -88,6 +115,7 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
             close={closeLightbox}
             className={styles.lightbox}
             animation={{ swipe: 0 }}
+            render={captionOnHover ? { slide: renderSlide } : undefined}
           />
         </div>
       )}

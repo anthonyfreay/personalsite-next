@@ -65,7 +65,7 @@ export const images = [
   { alt: 'Bottles of Kistler Hyde Vineyard Chardonnay', src: '/events/A7400954-events.webp', width: 1080, height: 1620, color: '#080808' },
   { alt: 'Couple at a black-tie dinner', src: '/events/A7401165-events.webp', width: 1080, height: 1620, color: '#080808' },
   { alt: 'Party moment candid shot', src: '/events/A7405960-events.webp', width: 1080, height: 1620, color: '#181818' },
-  { alt: 'Maddie Miller Bday Cake', src: '/events/A7407589-events.webp', width: 1620, height: 1080, color: '#080808' },
+  { alt: 'Maddie\'s birthday cake', src: '/events/A7407589-events.webp', width: 1620, height: 1080, color: '#080808' },
   { alt: 'Guests in black tie with champagne', src: '/events/A7407626-events.webp', width: 1080, height: 1620, color: '#080808' },
   { alt: 'Party attendee portrait', src: '/events/A7206542-events.webp', width: 1080, height: 1620, color: '#685848' },
   { alt: 'All The Way Down', src: '/events/A7207740-events.webp', width: 1080, height: 1620, color: '#080808' },

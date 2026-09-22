@@ -16,7 +16,7 @@ import styles from './WorkClient.module.css';
 */
 const covers = [
   { path: '/live', image: 'live/A7400474-live.webp', alt: 'Live music and concert photography' },
-  { path: '/events', image: 'events/A7404835-events.webp', alt: 'Event and celebration photography' },
+  { path: '/events', image: 'events/A7407745-events.webp', alt: 'Event and celebration photography' },
   { path: '/people', image: 'covers/people_cover.jpg', alt: 'Portrait and lifestyle photography' },
   { path: '/sports', image: 'sports/DSC02801-sports.webp', alt: 'Sports photography' },
   { path: '/cars', image: 'covers/cars_cover.jpg', alt: 'Automotive photography' },
