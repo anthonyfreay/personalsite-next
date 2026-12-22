@@ -9,7 +9,12 @@
 // machine.
 
 import { NextResponse } from 'next/server';
-import { loadAllPhotos, loadHomePicks, saveHomePicks } from '@/lib/galleries/manifest-io';
+import { rejectForeignWrite } from '@/lib/galleries/dev-request';
+import {
+  loadAllPhotos,
+  loadHomePicks,
+  saveHomePicks,
+} from '@/lib/galleries/manifest-io';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +33,8 @@ export async function GET() {
 
 export async function POST(request) {
   if (!DEV) return notFound();
+  const refusal = rejectForeignWrite(request);
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 403 });
 
   let body;
   try {
