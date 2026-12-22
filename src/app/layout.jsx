@@ -63,8 +63,12 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  // `suppressHydrationWarning` on <html>: Chrome on iOS adds a
+  // __gcrremoteframetoken attribute to it before React loads, which dev mode
+  // reports as a hydration mismatch. Only this element's own attributes are
+  // exempted; its children are still checked.
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="icon" type="image/png" sizes="512x512" href="/favicon_io/favicon-512x512.png" />
