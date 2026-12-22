@@ -12,7 +12,11 @@ import {
 // photograph: the work spans genres, so the card is a screenshot of /work.
 // Its title says what the site is, where the tab title (SITE_TITLE) also names
 // the engineering side.
-const SHARE_TITLE = 'Anthony Freay | NYC Photographer';
+//
+// A comma, not "Anthony Freay | ...": Messages was observed showing only the
+// text after the separator, apparently trimming a leading site name that
+// matches the domain.
+const SHARE_TITLE = 'Anthony Freay, NYC Photographer';
 const SHARE_IMAGE = `${SITE_URL}/covers/home_og.jpg`;
 
 export const metadata = {
