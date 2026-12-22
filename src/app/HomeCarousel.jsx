@@ -51,6 +51,14 @@ const describeFrame = (photo) => {
   };
 };
 
+// A photo fades in once it has loaded. Done on the DOM, not in React state: the
+// image may already be loaded when the page hydrates (its `load` event long
+// gone), and a flag in the markup lets the CSS hold the fade until it is set.
+const markLoaded = (image) => { image.dataset.loaded = 'true'; };
+const markIfLoaded = (image) => {
+  if (image && image.complete && image.naturalWidth > 0) markLoaded(image);
+};
+
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -371,7 +379,7 @@ export default function HomeCarousel({ photos }) {
       `}</style>
       {/* Without script nothing would ever reveal the hidden neighbours. */}
       <noscript>
-        <style>{'[data-carousel] > li { opacity: 1 !important; }'}</style>
+        <style>{'[data-carousel] > li, [data-carousel] img { opacity: 1 !important; }'}</style>
       </noscript>
       <div className={styles.root}>
         <ul
@@ -391,25 +399,36 @@ export default function HomeCarousel({ photos }) {
             const { ratio, srcSet, sizes } = describeFrame(photo);
             return (
               <li key={photo.src} className={styles.frame} style={{ '--ratio': ratio }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={photo.src}
-                  srcSet={srcSet}
-                  sizes={sizes}
-                  alt={photo.alt}
-                  width={photo.width ?? DEFAULT_WIDTH}
-                  height={photo.height ?? DEFAULT_HEIGHT}
-                  className={styles.image}
-                  // The photo's dominant colour, so a frame that has not loaded
-                  // yet is a block of the right colour and not a hole.
-                  style={{ backgroundColor: photo.color }}
-                  // The opening frame and its neighbour are on screen at once;
-                  // everything else waits until the strip is scrolled.
-                  loading={index < 2 ? 'eager' : 'lazy'}
-                  fetchPriority={index === 0 ? 'high' : undefined}
-                  decoding="async"
-                  draggable={false}
-                />
+                {/*
+                  The wrapper is what the focus effect transforms and fades;
+                  the image inside fades on load. Separate elements because a
+                  running animation overrides a CSS opacity on the same one.
+                  It also carries the photo's dominant colour, so a frame that
+                  has not loaded yet is a block of the right colour, not a hole.
+                */}
+                <span className={styles.photo} style={{ backgroundColor: photo.color }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    ref={markIfLoaded}
+                    onLoad={(event) => markLoaded(event.currentTarget)}
+                    src={photo.src}
+                    srcSet={srcSet}
+                    sizes={sizes}
+                    alt={photo.alt}
+                    width={photo.width ?? DEFAULT_WIDTH}
+                    height={photo.height ?? DEFAULT_HEIGHT}
+                    className={styles.image}
+                    // The opening frame is the page's main image, so it must be
+                    // visible from the first paint rather than waiting on script.
+                    data-fade={index > 0 ? 'true' : undefined}
+                    // The opening frame and its neighbour are on screen at once;
+                    // everything else waits until the strip is scrolled.
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    fetchPriority={index === 0 ? 'high' : undefined}
+                    decoding="async"
+                    draggable={false}
+                  />
+                </span>
               </li>
             );
           })}

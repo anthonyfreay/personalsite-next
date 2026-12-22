@@ -111,10 +111,17 @@
   color: var(--colorHover);
 }
 
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .image {
   display: block;
   width: 100%;
   height: 100%;
+  transition: opacity 0.5s ease;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -124,9 +131,23 @@
   never to the <li>: scroll-snap measures the transformed box, so a transform
   there moves the snap stops.
 */
-.image,
+.photo,
 .endLink {
   will-change: transform, opacity;
+}
+
+/*
+  Fade in on load. Held at 0 until the image sets data-loaded; the opening
+  frame carries no data-fade, so it is never hidden waiting for script.
+*/
+.image[data-fade]:not([data-loaded]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
 }
 
 .arrow {
