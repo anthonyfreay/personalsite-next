@@ -92,6 +92,20 @@ Most layout is done in CSS Modules rather than utilities; when in doubt, follow 
 
 When changing gallery layout, check at several viewport widths (2560 / 2000 / 1440 / 900 / 412). Several bugs here only appear above ~1800px, where `max-width` caps start to bind.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `anthonyfreay/personalsite-next`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
