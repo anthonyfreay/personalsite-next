@@ -5,7 +5,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 20px;
-  background-color: transparent;
+  /*
+    Solid, because photos scroll underneath it: in portrait the strip passes
+    beneath the bar, and over a photo the links were hard to read and easy to
+    mis-tap. The page colour, so it is invisible against the empty ground.
+  */
+  background-color: var(--mainColorLight);
   color: var(--mainColorDark);
   position: absolute;
   top: 0;
