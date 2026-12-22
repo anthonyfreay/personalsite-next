@@ -26,6 +26,12 @@ const PREVIEWS = {
   portrait: { label: 'Portrait', width: 390, height: 844, scale: 0.66 },
 };
 
+// The slot reserved for the preview is as big as the larger of the two, so
+// toggling orientation never resizes the column and reflows the contact sheet
+// beside it. Each preview is centred inside it.
+const SLOT_WIDTH = Math.max(...Object.values(PREVIEWS).map((p) => p.width * p.scale));
+const SLOT_HEIGHT = Math.max(...Object.values(PREVIEWS).map((p) => p.height * p.scale));
+
 // Wait for the selection to settle before reloading the iframe.
 const PREVIEW_DELAY_MS = 400;
 
@@ -293,27 +299,29 @@ export default function CurateHome() {
               </button>
             ))}
           </div>
-          {previewPicks && previewPicks.length > 0 ? (
-            <div
-              className={homeStyles.previewFrame}
-              style={{
-                width: preview.width * preview.scale,
-                height: preview.height * preview.scale,
-              }}
-            >
-              <iframe
-                title="Landing page preview"
-                src={previewUrl(previewPicks)}
+          <div className={homeStyles.previewSlot} style={{ width: SLOT_WIDTH, height: SLOT_HEIGHT }}>
+            {previewPicks && previewPicks.length > 0 ? (
+              <div
+                className={homeStyles.previewFrame}
                 style={{
-                  width: preview.width,
-                  height: preview.height,
-                  transform: `scale(${preview.scale})`,
+                  width: preview.width * preview.scale,
+                  height: preview.height * preview.scale,
                 }}
-              />
-            </div>
-          ) : (
-            <p className={homeStyles.empty}>Select photos to see the preview.</p>
-          )}
+              >
+                <iframe
+                  title="Landing page preview"
+                  src={previewUrl(previewPicks)}
+                  style={{
+                    width: preview.width,
+                    height: preview.height,
+                    transform: `scale(${preview.scale})`,
+                  }}
+                />
+              </div>
+            ) : (
+              <p className={homeStyles.empty}>Select photos to see the preview.</p>
+            )}
+          </div>
         </aside>
       </div>
     </main>

@@ -160,6 +160,14 @@
   }
 }
 
+/* Fixed size, set inline from the larger preview; see SLOT_WIDTH. */
+.previewSlot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex: none;
+}
+
 /*
   The iframe is laid out at a real viewport size and scaled down, so the
   carousel's own media queries and viewport units see a real screen. The frame
