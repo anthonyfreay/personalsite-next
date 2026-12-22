@@ -6,6 +6,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 export const metadata = {
   title: 'People | Anthony Freay',
@@ -14,13 +15,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/people',
   },
   openGraph: {
-    title: 'People by Anthony Freay',
+    title: shareTitle('People'),
     description: 'Portraits by Anthony Freay. Capturing candid and lifestyle moments.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/people_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/people',
   },
   twitter: {
-    title: 'People by Anthony Freay',
+    title: shareTitle('People'),
     description: 'Portraits by Anthony Freay. Capturing candid and lifestyle moments.',
     images: ['https://www.anthonyfreay.com/covers/people_og.jpg'],
   },

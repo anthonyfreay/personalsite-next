@@ -6,6 +6,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 export const metadata = {
   title: 'Sports | Anthony Freay',
@@ -14,13 +15,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/sports',
   },
   openGraph: {
-    title: 'Sports by Anthony Freay',
+    title: shareTitle('Sports'),
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/sports_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/sports',
   },
   twitter: {
-    title: 'Sports by Anthony Freay',
+    title: shareTitle('Sports'),
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
     images: ['https://www.anthonyfreay.com/covers/sports_og.jpg'],
   },

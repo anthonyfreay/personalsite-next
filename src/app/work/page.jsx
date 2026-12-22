@@ -3,6 +3,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 export const metadata = {
   title: 'Work | Anthony Freay',
@@ -11,9 +12,7 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/work',
   },
   openGraph: {
-    // EXPERIMENT: U+00A0 inside the name, to see whether Messages still trims
-    // "Anthony Freay |" (see SHARE_TITLE in app/page.jsx).
-    title: 'Anthony\u00a0Freay | Work',
+    title: shareTitle('Work'),
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
     images: [
       {
@@ -25,9 +24,7 @@ export const metadata = {
     url: 'https://www.anthonyfreay.com/work',
   },
   twitter: {
-    // EXPERIMENT: U+00A0 inside the name, to see whether Messages still trims
-    // "Anthony Freay |" (see SHARE_TITLE in app/page.jsx).
-    title: 'Anthony\u00a0Freay | Work',
+    title: shareTitle('Work'),
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
     images: ['https://www.anthonyfreay.com/covers/home_og.jpg'],
   },

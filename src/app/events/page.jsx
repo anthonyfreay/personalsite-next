@@ -6,6 +6,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 
 export const metadata = {
@@ -15,13 +16,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/events',
   },
   openGraph: {
-    title: 'Events by Anthony Freay',
+    title: shareTitle('Events'),
     description: 'Photography from events by Anthony Freay — candid moments, celebrations, and live gatherings.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/events_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/events',
   },
   twitter: {
-    title: 'Events by Anthony Freay',
+    title: shareTitle('Events'),
     description: 'Photography from events by Anthony Freay — candid moments, celebrations, and live gatherings.',
     images: ['https://www.anthonyfreay.com/covers/events_og.jpg'],
   },
