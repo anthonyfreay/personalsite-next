@@ -18,7 +18,8 @@
 }
 
 .track {
-  --gap: 1.5rem;
+  /* Room between frames; grows with the screen so a wide display is not packed. */
+  --gap: clamp(2.5rem, 5vw, 6.5rem);
 
   display: flex;
   align-items: center;
@@ -145,7 +146,7 @@
 
 @media (orientation: portrait) {
   .track {
-    --gap: 1.5rem;
+    --gap: 2.5rem;
 
     flex-direction: column;
     overflow-x: hidden;
