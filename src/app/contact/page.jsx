@@ -14,13 +14,16 @@ export const metadata = {
   openGraph: {
     title: 'Contact | Anthony Freay',
     description: 'Contact Anthony Freay for photography, software engineering, or design inquiries. Based in NYC and available for freelance projects.',
-    images: [{ url: 'https://www.anthonyfreay.com/me/A7406500.jpg', width: 1200, height: 630 }],
+    images: [{ url: 'https://www.anthonyfreay.com/covers/contact_og.jpg', width: 1200, height: 1200 }],
     url: 'https://www.anthonyfreay.com/contact',
   },
   twitter: {
+    // The card is square, so 'summary': the layout's 'summary_large_image'
+    // would crop it to 1.91:1 and cut the portrait at the shoulders again.
+    card: 'summary',
     title: 'Contact | Anthony Freay',
     description: 'Contact Anthony Freay for photography, software engineering, or design inquiries. Based in NYC and available for freelance projects.',
-    images: ['https://www.anthonyfreay.com/me/A7406500.jpg'],
+    images: ['https://www.anthonyfreay.com/covers/contact_og.jpg'],
   },
 };
 

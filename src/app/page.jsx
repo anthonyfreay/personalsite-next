@@ -3,11 +3,17 @@ import {
   SITE_TITLE,
   SITE_DESCRIPTION,
   SITE_URL,
-  DEFAULT_IMAGE_ABS,
 } from '@/lib/constants';
 import {
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+
+// The link preview (Messages, Slack, social cards) is deliberately not a single
+// photograph: the work spans genres, so the card is a screenshot of /work.
+// Its title says what the site is, where the tab title (SITE_TITLE) also names
+// the engineering side.
+const SHARE_TITLE = 'Anthony Freay | NYC Photographer';
+const SHARE_IMAGE = `${SITE_URL}/covers/home_og.jpg`;
 
 export const metadata = {
   title: SITE_TITLE,
@@ -16,15 +22,15 @@ export const metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: SITE_TITLE,
+    title: SHARE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [{ url: DEFAULT_IMAGE_ABS, width: 1200, height: 630 }],
+    images: [{ url: SHARE_IMAGE, width: 1200, height: 630 }],
     url: SITE_URL,
   },
   twitter: {
-    title: SITE_TITLE,
+    title: SHARE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [DEFAULT_IMAGE_ABS],
+    images: [SHARE_IMAGE],
   },
 };
 

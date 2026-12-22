@@ -16,13 +16,13 @@ export const metadata = {
   openGraph: {
     title: 'Black & White | Anthony Freay',
     description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
-    images: [{ url: 'https://www.anthonyfreay.com/covers/bw_cover.jpg', width: 1200, height: 630 }],
+    images: [{ url: 'https://www.anthonyfreay.com/covers/bw_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/bw',
   },
   twitter: {
     title: 'Black & White | Anthony Freay',
     description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
-    images: ['https://www.anthonyfreay.com/covers/bw_cover.jpg'],
+    images: ['https://www.anthonyfreay.com/covers/bw_og.jpg'],
   },
 };
 

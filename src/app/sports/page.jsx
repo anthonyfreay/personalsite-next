@@ -7,12 +7,6 @@ import {
   siteGraphJsonLd,
 } from '@/lib/structured-data';
 
-/*
-  The OG image is the gallery's own cover frame rather than a covers/*.jpg like
-  /bw and /cars use. It is a portrait crop, so the social card letterboxes it
-  instead of filling the 1.91:1 box -- an accepted trade for previewing the
-  actual photograph rather than a concert shot from another gallery.
-*/
 export const metadata = {
   title: 'Sports | Anthony Freay',
   description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
@@ -22,13 +16,13 @@ export const metadata = {
   openGraph: {
     title: 'Sports | Anthony Freay',
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
-    images: [{ url: 'https://www.anthonyfreay.com/sports/DSC02801-sports-hd.webp' }],
+    images: [{ url: 'https://www.anthonyfreay.com/covers/sports_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/sports',
   },
   twitter: {
     title: 'Sports | Anthony Freay',
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
-    images: ['https://www.anthonyfreay.com/sports/DSC02801-sports-hd.webp'],
+    images: ['https://www.anthonyfreay.com/covers/sports_og.jpg'],
   },
 };
 

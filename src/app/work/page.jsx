@@ -15,7 +15,7 @@ export const metadata = {
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
     images: [
       {
-        url: 'https://www.anthonyfreay.com/covers/live_cover.jpg',
+        url: 'https://www.anthonyfreay.com/covers/home_og.jpg',
         width: 1200,
         height: 630,
       },
@@ -25,7 +25,7 @@ export const metadata = {
   twitter: {
     title: 'Work | Anthony Freay',
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
-    images: ['https://www.anthonyfreay.com/covers/live_cover.jpg'],
+    images: ['https://www.anthonyfreay.com/covers/home_og.jpg'],
   },
 };
 
