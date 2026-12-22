@@ -15,13 +15,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/events',
   },
   openGraph: {
-    title: 'Events | Anthony Freay',
+    title: 'Events by Anthony Freay',
     description: 'Photography from events by Anthony Freay — candid moments, celebrations, and live gatherings.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/events_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/events',
   },
   twitter: {
-    title: 'Events | Anthony Freay',
+    title: 'Events by Anthony Freay',
     description: 'Photography from events by Anthony Freay — candid moments, celebrations, and live gatherings.',
     images: ['https://www.anthonyfreay.com/covers/events_og.jpg'],
   },

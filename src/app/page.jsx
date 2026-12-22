@@ -13,10 +13,13 @@ import {
 // Its title says what the site is, where the tab title (SITE_TITLE) also names
 // the engineering side.
 //
-// A comma, not "Anthony Freay | ...": Messages was observed showing only the
-// text after the separator, apparently trimming a leading site name that
-// matches the domain.
-const SHARE_TITLE = 'Anthony Freay, NYC Photographer';
+// EXPERIMENT: Messages was observed showing only the text after
+// "Anthony Freay |", apparently trimming a leading site name next to a
+// separator. This uses U+FF5C (full-width vertical line), which looks like a
+// pipe but is not one, to see whether the trim still fires. /work tests the
+// other theory (a non-breaking space inside the name). Keep whichever survives
+// in Messages and delete the other.
+const SHARE_TITLE = 'Anthony Freay \uff5c NYC Photographer';
 const SHARE_IMAGE = `${SITE_URL}/covers/home_og.jpg`;
 
 export const metadata = {

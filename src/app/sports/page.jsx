@@ -14,13 +14,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/sports',
   },
   openGraph: {
-    title: 'Sports | Anthony Freay',
+    title: 'Sports by Anthony Freay',
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/sports_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/sports',
   },
   twitter: {
-    title: 'Sports | Anthony Freay',
+    title: 'Sports by Anthony Freay',
     description: 'Sports photography by Anthony Freay. Football, tennis and cycling, from the stands and the roadside.',
     images: ['https://www.anthonyfreay.com/covers/sports_og.jpg'],
   },

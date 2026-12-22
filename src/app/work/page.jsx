@@ -11,7 +11,9 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/work',
   },
   openGraph: {
-    title: 'Work | Anthony Freay',
+    // EXPERIMENT: U+00A0 inside the name, to see whether Messages still trims
+    // "Anthony Freay |" (see SHARE_TITLE in app/page.jsx).
+    title: 'Anthony\u00a0Freay | Work',
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
     images: [
       {
@@ -23,7 +25,9 @@ export const metadata = {
     url: 'https://www.anthonyfreay.com/work',
   },
   twitter: {
-    title: 'Work | Anthony Freay',
+    // EXPERIMENT: U+00A0 inside the name, to see whether Messages still trims
+    // "Anthony Freay |" (see SHARE_TITLE in app/page.jsx).
+    title: 'Anthony\u00a0Freay | Work',
     description: 'A collection of photography work by Anthony Freay, showcasing portraits, concerts, and events.',
     images: ['https://www.anthonyfreay.com/covers/home_og.jpg'],
   },

@@ -14,7 +14,7 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/live',
   },
   openGraph: {
-    title: 'Live Music | Anthony Freay',
+    title: 'Live Music by Anthony Freay',
     description: 'Concert and live music photography by Anthony Freay. Featuring artists like Tyler, the Creator, Daniel Caesar, and more.',
     images: [
       {
@@ -26,7 +26,7 @@ export const metadata = {
     url: 'https://www.anthonyfreay.com/live',
   },
   twitter: {
-    title: 'Live Music | Anthony Freay',
+    title: 'Live Music by Anthony Freay',
     description: 'Concert and live music photography by Anthony Freay. Featuring artists like Tyler, the Creator, Daniel Caesar, and more.',
     images: ['https://www.anthonyfreay.com/covers/live_og.jpg'],
   },
