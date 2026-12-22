@@ -3,3 +3,6 @@
 # Version-controlled, but never deployed.
 # Excluding them keeps ~350MB out of every Vercel build upload.
 assets/
+
+# Run locally with `npm test`; the build never reads them.
+tests/
