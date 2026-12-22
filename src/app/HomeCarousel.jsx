@@ -23,13 +23,18 @@ const MIN_SCALE = 0.35;
 const MIN_OPACITY = 0.55;
 
 const FRAME_HEIGHT_VH = 70;
-const FRAME_MAX_WIDTH_VW = 70;
+// A landscape photo is width-limited. On a landscape screen 70vw leaves room
+// for its neighbours; on a portrait screen it would be barely wider than the
+// portrait photos around it, so it gets nearly the full width to stand apart.
+const FRAME_MAX_WIDTH_LANDSCAPE_VW = 70;
+const FRAME_MAX_WIDTH_PORTRAIT_VW = 92;
 
 const describeFrame = (photo) => {
   const width = photo.width ?? DEFAULT_WIDTH;
   const height = photo.height ?? DEFAULT_HEIGHT;
   const isLandscape = width > height;
   const ratio = width / height;
+  const heightBound = `${(FRAME_HEIGHT_VH * ratio).toFixed(2)}vh`;
   return {
     ratio,
     srcSet: [
@@ -39,7 +44,10 @@ const describeFrame = (photo) => {
     // The landscape layout sizes a frame by height (capped by width); the
     // portrait layout sizes it by width (capped by height). Both bounds are in
     // `sizes` so the browser's pick matches what the CSS will render.
-    sizes: `min(${FRAME_MAX_WIDTH_VW}vw, ${(FRAME_HEIGHT_VH * ratio).toFixed(2)}vh)`,
+    sizes: [
+      `(orientation: portrait) min(${FRAME_MAX_WIDTH_PORTRAIT_VW}vw, ${heightBound})`,
+      `min(${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw, ${heightBound})`,
+    ].join(', '),
   };
 };
 
@@ -247,7 +255,8 @@ export default function HomeCarousel({ photos }) {
         onKeyDown={onKeyDown}
         style={{
           '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
-          '--frame-max-width': `${FRAME_MAX_WIDTH_VW}vw`,
+          '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
+          '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
         }}
       >
         {photos.map((photo, index) => {

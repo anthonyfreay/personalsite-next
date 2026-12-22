@@ -20,6 +20,7 @@
 .track {
   /* Room between frames; grows with the screen so a wide display is not packed. */
   --gap: clamp(2.5rem, 5vw, 6.5rem);
+  --frame-max-width: var(--frame-max-width-landscape);
 
   display: flex;
   align-items: center;
@@ -147,6 +148,7 @@
 @media (orientation: portrait) {
   .track {
     --gap: 2.5rem;
+    --frame-max-width: var(--frame-max-width-portrait);
     /* Clears the navbar: the opening frame starts here instead of mid-screen. */
     --top-inset: 5rem;
 
