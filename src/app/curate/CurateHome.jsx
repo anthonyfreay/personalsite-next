@@ -103,7 +103,10 @@ export default function CurateHome({ active }) {
         setPreviewPicks(next);
         setStatus({ state: 'idle', note: kept ? reconcileNote(kept) : '' });
       } catch (error) {
-        if (current) setStatus({ state: 'error', message: error.message });
+        if (!current) return;
+        // A Revert that could not load is over; it must not discard later edits.
+        discardEdits.current = false;
+        setStatus({ state: 'error', message: error.message });
       }
     })();
     return () => { current = false; };
