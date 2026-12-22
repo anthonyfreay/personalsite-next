@@ -29,6 +29,10 @@ export const ROUTES = [
   { path: '/contact', label: 'Contact' },
 ];
 
+// The curate preview renders the landing page in an iframe, so anything that
+// treats the home page differently has to treat the preview the same way.
+export const isHomePath = (pathname) => pathname === '/' || pathname === '/curate/preview';
+
 /*
   Link-preview titles ("Anthony Freay | Live Music" in Messages, Slack, cards).
 
