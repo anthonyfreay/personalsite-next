@@ -56,7 +56,9 @@ const describeFrame = (photo) => {
 // gone), and a flag in the markup lets the CSS hold the fade until it is set.
 const markLoaded = (image) => { image.dataset.loaded = 'true'; };
 const markIfLoaded = (image) => {
-  if (image && image.complete && image.naturalWidth > 0) markLoaded(image);
+  // `complete` is also true for an image that already failed, which must be
+  // revealed too or its alt text stays invisible.
+  if (image?.complete) markLoaded(image);
 };
 
 const prefersReducedMotion = () =>
@@ -334,6 +336,8 @@ export default function HomeCarousel({ photos }) {
     let lastWheelAt = 0;
     let remapGesture = false;
     const onWheel = (event) => {
+      // Trackpad pinch and Ctrl+wheel arrive as wheel events and mean zoom.
+      if (event.ctrlKey) return;
       const startsGesture = event.timeStamp - lastWheelAt > GESTURE_GAP_MS;
       lastWheelAt = event.timeStamp;
       if (startsGesture) {
@@ -349,6 +353,8 @@ export default function HomeCarousel({ photos }) {
   }, []);
 
   const onKeyDown = (event) => {
+    // Modified arrows belong to the browser (Back and Forward, for one).
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
       step(1);
@@ -411,6 +417,7 @@ export default function HomeCarousel({ photos }) {
                   <img
                     ref={markIfLoaded}
                     onLoad={(event) => markLoaded(event.currentTarget)}
+                    onError={(event) => markLoaded(event.currentTarget)}
                     src={photo.src}
                     srcSet={srcSet}
                     sizes={sizes}
