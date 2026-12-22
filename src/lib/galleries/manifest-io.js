@@ -258,6 +258,24 @@ function rewriteLine(line, fromSrc, toSrc) {
 }
 
 /**
+ * The redirect list with `moves` added. A photo's destination is a real file
+ * again, so any redirect away from it goes, and earlier redirects to a photo
+ * follow it on. Without both, moving a photo away and back would loop.
+ */
+function addRedirects(redirects, moves) {
+  return moves.reduce(
+    (current, { fromSrc, toSrc }) => [
+      ...current
+        .filter(({ from }) => from !== toSrc)
+        .map(({ from, to }) => ({ from, to: to === fromSrc ? toSrc : to }))
+        .filter(({ from, to }) => from !== to),
+      { from: fromSrc, to: toSrc },
+    ],
+    redirects
+  );
+}
+
+/**
  * Apply `order` to `gallery` and move `moves` out of it, in one operation.
  *
  * `moves` is [{ src, to }]. Moved entries must not also appear in `order` --
@@ -315,7 +333,7 @@ export async function saveGallery(gallery, order, moves = []) {
   // home.js points at photos by src, so it must follow every rename and drop.
   const home = await readHome();
   const homeSync = planHomeSync(home, {
-    renames: new Map(planned.map((p) => [p.fromSrc, p.toSrc])),
+    renames: new Map(planned.map((plan) => [plan.fromSrc, plan.toSrc])),
     drops: new Set([...bySrc.keys()].filter((src) => !ordered.has(src) && !claimed.has(src))),
   });
 
@@ -344,7 +362,7 @@ export async function saveGallery(gallery, order, moves = []) {
 
   for (const [target, plans] of byTarget) {
     const t = targets.get(target);
-    const appended = plans.map((p) => rewriteLine(p.entry.line, p.fromSrc, p.toSrc));
+    const appended = plans.map((plan) => rewriteLine(plan.entry.line, plan.fromSrc, plan.toSrc));
     const lines = [...t.head, ...t.entries.map((e) => e.line), ...appended, ...t.tail];
     await writeFile(t.file, lines.join('\n'), 'utf8');
   }
@@ -354,13 +372,13 @@ export async function saveGallery(gallery, order, moves = []) {
 
   // --- record the redirects ---
   if (planned.length) {
-    redirects.push(...planned.map((p) => ({ from: p.fromSrc, to: p.toSrc })));
-    await writeFile(MOVED_FILE, `${JSON.stringify(redirects, null, 2)}\n`, 'utf8');
+    const next = addRedirects(redirects, planned);
+    await writeFile(MOVED_FILE, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
   }
 
   // saveGalleryOrder counts anything absent from `order` as removed, which
   // would fold the moves into the unregistered tally. A move is not a removal.
-  const movedSrcs = new Set(planned.map((p) => p.fromSrc));
+  const movedSrcs = new Set(planned.map((plan) => plan.fromSrc));
   const removedSrcs = result.removedSrcs.filter((src) => !movedSrcs.has(src));
 
   const { next, renamed: renamedPicks, dropped } = homeSync;
@@ -370,7 +388,7 @@ export async function saveGallery(gallery, order, moves = []) {
     ...result,
     removed: removedSrcs.length,
     removedSrcs,
-    moved: planned.map((p) => ({ from: p.fromSrc, to: p.toSrc, gallery: p.to })),
+    moved: planned.map((plan) => ({ from: plan.fromSrc, to: plan.toSrc, gallery: plan.to })),
     home: { renamed: renamedPicks, dropped },
   };
 }
