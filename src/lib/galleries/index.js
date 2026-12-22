@@ -50,3 +50,25 @@ export const galleriesByRoute = {
   '/events': events,
   '/sports': sports,
 };
+
+import { picks as homePicks } from './home.js';
+
+/**
+ * The landing page photos: each `home.js` pick looked up in its gallery.
+ *
+ * Returns manifest entries (with `hdSrc`) plus the `route` of the gallery they
+ * came from. Throws on a pick no gallery contains: `home.js` references photos
+ * rather than owning them, so a removed or renamed photo must fail the build
+ * instead of leaving a gap in the carousel.
+ */
+export const resolveHomePhotos = () => {
+  const bySrc = new Map();
+  for (const [route, entries] of Object.entries(galleriesByRoute)) {
+    for (const entry of withHd(entries)) bySrc.set(entry.src, { ...entry, route });
+  }
+  return homePicks.map((src) => {
+    const photo = bySrc.get(src);
+    if (!photo) throw new Error(`home.js picks ${src}, which no gallery manifest contains`);
+    return photo;
+  });
+};

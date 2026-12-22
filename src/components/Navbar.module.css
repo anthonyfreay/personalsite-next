@@ -6,7 +6,7 @@
   justify-content: space-between;
   padding: 10px 20px;
   background-color: transparent;
-  color: var(--mainColorLight);
+  color: var(--mainColorDark);
   position: absolute;
   top: 0;
   left: 0;
@@ -14,7 +14,6 @@
   z-index: 10;
   width: 100%;
   box-sizing: border-box;
-  transition: color 0.8s ease-in-out;
 }
 
 .homeBrand {
@@ -23,7 +22,7 @@
   font-size: 1.8rem;
   text-decoration: none;
   white-space: nowrap;
-  color: var(--mainColorLight);
+  color: var(--mainColorDark);
   flex-shrink: 0;
 }
 
@@ -43,7 +42,7 @@
 }
 
 .homeNavIcons a {
-  color: var(--mainColorLight);
+  color: var(--mainColorDark);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -63,8 +62,8 @@
   padding: 8px 20px;
   border-radius: 10px;
   border: none;
-  background-color: var(--mainColorLight);
-  color: #090909;
+  background-color: var(--mainColorDark);
+  color: var(--mainColorLight);
   cursor: pointer;
   transition: opacity 0.3s ease-out;
   white-space: nowrap;
@@ -463,32 +462,6 @@
     font-size: 0.8rem;
     padding: 5px 12px;
   }
-}
-
-/* Hero tone: light image → dark navbar text */
-:global(.hero-tone-light) .homeBrand,
-:global(.hero-tone-light) .homeNavIcons a {
-  color: #0a0a0a;
-  transition: color 0.8s ease-in-out;
-}
-
-:global(.hero-tone-light) .homeEnterButton {
-  background-color: #0a0a0a;
-  color: #f5f5f5;
-  transition: background-color 0.8s ease-in-out, color 0.8s ease-in-out;
-}
-
-/* Hero tone: dark image → light navbar text (default look) */
-:global(.hero-tone-dark) .homeBrand,
-:global(.hero-tone-dark) .homeNavIcons a {
-  color: #f5f5f5;
-  transition: color 0.8s ease-in-out;
-}
-
-:global(.hero-tone-dark) .homeEnterButton {
-  background-color: #f5f5f5;
-  color: #090909;
-  transition: background-color 0.8s ease-in-out, color 0.8s ease-in-out;
 }
 /*
   The galleries inside the hamburger sheet. Indented under WORK and CONTACT

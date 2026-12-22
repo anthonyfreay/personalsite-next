@@ -1,0 +1,171 @@
+'use client';
+
+import { useCallback, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import styles from './HomeCarousel.module.css';
+
+// Manifest entries without dimensions are portrait: ImageGallery applies the
+// same 1080x1620 default, so the two stay in step.
+const DEFAULT_WIDTH = 1080;
+const DEFAULT_HEIGHT = 1620;
+
+// Pixel widths of the two files every photo ships as (add-photos writes the
+// short edge at 450 / long edge at 675 for the base, 1080 / 1620 for -hd).
+// With images.unoptimized there is no srcset to pick between them, so the
+// carousel declares both and lets the browser choose by frame size and DPR.
+const BASE_LONG_EDGE = 675;
+const BASE_SHORT_EDGE = 450;
+const HD_LONG_EDGE = 1620;
+const HD_SHORT_EDGE = 1080;
+
+const FRAME_HEIGHT_VH = 76;
+const FRAME_MAX_WIDTH_VW = 80;
+
+const describeFrame = (photo) => {
+  const width = photo.width ?? DEFAULT_WIDTH;
+  const height = photo.height ?? DEFAULT_HEIGHT;
+  const isLandscape = width > height;
+  const ratio = width / height;
+  return {
+    ratio,
+    srcSet: [
+      `${photo.src} ${isLandscape ? BASE_LONG_EDGE : BASE_SHORT_EDGE}w`,
+      `${photo.hdSrc} ${isLandscape ? HD_LONG_EDGE : HD_SHORT_EDGE}w`,
+    ].join(', '),
+    // The landscape layout sizes a frame by height (capped by width); the
+    // portrait layout sizes it by width (capped by height). Both bounds are in
+    // `sizes` so the browser's pick matches what the CSS will render.
+    sizes: `min(${FRAME_MAX_WIDTH_VW}vw, ${(FRAME_HEIGHT_VH * ratio).toFixed(2)}vh)`,
+  };
+};
+
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').matches;
+
+export default function HomeCarousel({ photos }) {
+  const trackRef = useRef(null);
+
+  // The frame whose centre is nearest the middle of the track.
+  const currentIndex = useCallback(() => {
+    const track = trackRef.current;
+    const frames = [...track.children];
+    const bounds = track.getBoundingClientRect();
+    const portrait = isPortraitViewport();
+    const middle = portrait ? bounds.top + bounds.height / 2 : bounds.left + bounds.width / 2;
+    let nearest = 0;
+    let nearestDistance = Infinity;
+    frames.forEach((frame, index) => {
+      const rect = frame.getBoundingClientRect();
+      const centre = portrait ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
+      const distance = Math.abs(centre - middle);
+      if (distance < nearestDistance) {
+        nearest = index;
+        nearestDistance = distance;
+      }
+    });
+    return nearest;
+  }, []);
+
+  const step = useCallback(
+    (direction) => {
+      const frames = [...trackRef.current.children];
+      const target = frames[currentIndex() + direction];
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        inline: 'center',
+        block: 'center',
+      });
+    },
+    [currentIndex]
+  );
+
+  // A mouse wheel only produces vertical deltas, which would otherwise be
+  // swallowed by a track that scrolls sideways. React's onWheel is passive, so
+  // this needs a native listener to be allowed to preventDefault.
+  useEffect(() => {
+    const track = trackRef.current;
+    const onWheel = (event) => {
+      if (isPortraitViewport()) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      event.preventDefault();
+      track.scrollBy({ left: event.deltaY });
+    };
+    track.addEventListener('wheel', onWheel, { passive: false });
+    return () => track.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      step(1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      step(-1);
+    }
+  };
+
+  return (
+    <div className={styles.root}>
+      <ul
+        ref={trackRef}
+        className={styles.track}
+        tabIndex={0}
+        aria-label="Selected photographs"
+        onKeyDown={onKeyDown}
+        style={{
+          '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
+          '--frame-max-width': `${FRAME_MAX_WIDTH_VW}vw`,
+        }}
+      >
+        {photos.map((photo, index) => {
+          const { ratio, srcSet, sizes } = describeFrame(photo);
+          return (
+            <li key={photo.src} className={styles.frame} style={{ '--ratio': ratio }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo.src}
+                srcSet={srcSet}
+                sizes={sizes}
+                alt={photo.alt}
+                width={photo.width ?? DEFAULT_WIDTH}
+                height={photo.height ?? DEFAULT_HEIGHT}
+                className={styles.image}
+                // The opening frame and its neighbour are on screen at once;
+                // everything else waits until the strip is scrolled.
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+                draggable={false}
+              />
+            </li>
+          );
+        })}
+        <li className={`${styles.frame} ${styles.endFrame}`}>
+          <Link href="/work" className={styles.endLink}>
+            View galleries <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </li>
+      </ul>
+
+      <button
+        type="button"
+        className={`${styles.arrow} ${styles.arrowPrevious}`}
+        aria-label="Previous photo"
+        onClick={() => step(-1)}
+      >
+        <span aria-hidden="true">&larr;</span>
+      </button>
+      <button
+        type="button"
+        className={`${styles.arrow} ${styles.arrowNext}`}
+        aria-label="Next photo"
+        onClick={() => step(1)}
+      >
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  );
+}

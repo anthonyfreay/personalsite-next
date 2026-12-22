@@ -1,0 +1,203 @@
+/*
+  Landing page carousel.
+
+  One strip, two orientations. `(orientation: portrait)` flips the flex axis,
+  the scroll axis, the snap axis and the scroll-driven timeline together, so
+  the server renders the right layout on first paint (a JS width check would
+  render one and then shift to the other).
+
+  Native scrolling does the movement; the script only adds wheel-to-horizontal
+  and keyboard stepping.
+*/
+
+.root {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.track {
+  --gap: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  /* The strip is the page here; a scrollbar would only be chrome. */
+  scrollbar-width: none;
+  outline: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+  Frame size is derived once, here, for both orientations: as tall as the
+  frame height allows, narrowed if that would exceed the maximum width. The
+  photo keeps its own proportions, so nothing is cropped.
+*/
+.frame {
+  --width: min(calc(var(--frame-height) * var(--ratio)), var(--frame-max-width));
+  --height: calc(var(--width) / var(--ratio));
+
+  flex: none;
+  width: var(--width);
+  height: var(--height);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/*
+  The first and last frames need room beside them so they can reach the
+  centre. Done with a margin sized from the frame itself rather than padding
+  on the track: padding would centre a frame of average width, leaving the
+  opening frame visibly off-centre until the first snap.
+*/
+.frame:first-child {
+  margin-inline-start: calc(50vw - var(--width) / 2);
+}
+
+.endFrame {
+  --width: 16rem;
+  --height: 4rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: calc(50vw - var(--width) / 2);
+}
+
+.endLink {
+  font-style: italic;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  padding: 0.75rem 1rem;
+}
+
+.endLink:hover {
+  color: var(--colorHover);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/*
+  Focus: the frame nearest the centre is full size and the rest shrink away.
+  `view()` progress is symmetric around the middle of the scrollport, so a
+  frame is centred at exactly 50% whatever its width. Browsers without
+  scroll-driven animations skip this block and show uniform frames.
+*/
+@supports (animation-timeline: view()) {
+  .frame {
+    animation: focus linear both;
+    animation-timeline: view(inline);
+  }
+
+  .endFrame {
+    animation: none;
+  }
+}
+
+@keyframes focus {
+  0% {
+    scale: 0.35;
+    opacity: 0.55;
+  }
+
+  50% {
+    scale: 1;
+    opacity: 1;
+  }
+
+  100% {
+    scale: 0.35;
+    opacity: 0.55;
+  }
+}
+
+.arrow {
+  display: none;
+}
+
+@media (hover: hover) and (orientation: landscape) {
+  .arrow {
+    display: block;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 5;
+    padding: 1rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.6;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .arrow:hover,
+  .arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .arrowPrevious {
+    left: 1rem;
+  }
+
+  .arrowNext {
+    right: 1rem;
+  }
+}
+
+@media (orientation: portrait) {
+  .track {
+    --gap: 1.5rem;
+
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+
+  .frame:first-child {
+    margin-inline-start: 0;
+    margin-block-start: calc(50dvh - var(--height) / 2);
+  }
+
+  .endFrame {
+    margin-inline-end: 0;
+    margin-block-end: calc(50dvh - var(--height) / 2);
+  }
+
+  @supports (animation-timeline: view()) {
+    .frame {
+      animation-timeline: view(block);
+    }
+
+    .endFrame {
+      animation: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+  }
+}
