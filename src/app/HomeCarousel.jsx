@@ -199,9 +199,17 @@ export default function HomeCarousel({ photos }) {
   // stops from the transformed geometry of the snapping box, so a transform on
   // the <li> itself moved the stops and frames rested off-centre.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
     const track = trackRef.current;
+    // Until this is set the neighbours are hidden (see .track in the CSS), so
+    // they never show at full size before their real size is known. Set on
+    // every path out of this effect, or they would stay hidden.
+    const markReady = () => { track.dataset.ready = 'true'; };
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markReady();
+      return undefined;
+    }
+
     const items = [...track.children];
     const targets = items.map((item) => item.firstElementChild);
     // The final "View galleries" frame keeps its size; it only takes the shift.
@@ -289,6 +297,9 @@ export default function HomeCarousel({ photos }) {
     };
 
     rebuild();
+    // The first sizes are in place (baked animations apply immediately; the
+    // fallback applies them on its next frame), so the neighbours can appear.
+    requestAnimationFrame(markReady);
     track.addEventListener('scroll', requestUpdate, { passive: true });
     const resizeObserver = new ResizeObserver(rebuild);
     resizeObserver.observe(track);
@@ -358,12 +369,17 @@ export default function HomeCarousel({ photos }) {
           height: 100%;
         }
       `}</style>
+      {/* Without script nothing would ever reveal the hidden neighbours. */}
+      <noscript>
+        <style>{'[data-carousel] > li { opacity: 1 !important; }'}</style>
+      </noscript>
       <div className={styles.root}>
         <ul
           ref={trackRef}
           className={styles.track}
           tabIndex={0}
           aria-label="Selected photographs"
+          data-carousel
           onKeyDown={onKeyDown}
           style={{
             '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
@@ -384,6 +400,9 @@ export default function HomeCarousel({ photos }) {
                   width={photo.width ?? DEFAULT_WIDTH}
                   height={photo.height ?? DEFAULT_HEIGHT}
                   className={styles.image}
+                  // The photo's dominant colour, so a frame that has not loaded
+                  // yet is a block of the right colour and not a hole.
+                  style={{ backgroundColor: photo.color }}
                   // The opening frame and its neighbour are on screen at once;
                   // everything else waits until the strip is scrolled.
                   loading={index < 2 ? 'eager' : 'lazy'}

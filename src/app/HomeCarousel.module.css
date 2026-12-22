@@ -57,6 +57,26 @@
   height: var(--height);
   scroll-snap-align: center;
   scroll-snap-stop: always;
+  transition: opacity 0.4s ease;
+}
+
+/*
+  Server-rendered frames are all full size, because the server does not know
+  the screen: the real sizes are computed once the script has run. The opening
+  frame is full size either way, so it shows at once; the neighbours wait
+  (hidden, not shrunk-late) and fade in already at their proper size.
+
+  Opacity on the <li> is safe: unlike a transform it does not move the box
+  scroll-snap measures.
+*/
+.track:not([data-ready]) .frame:not(:first-child) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
 }
 
 /*
