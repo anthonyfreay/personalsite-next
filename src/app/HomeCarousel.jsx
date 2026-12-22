@@ -299,15 +299,17 @@ export default function HomeCarousel({ photos }) {
         to the route without any cleanup code.
       */}
       <style>{`
-        html, body {
-          overflow: hidden;
-          overscroll-behavior: none;
-          height: 100%;
+        @layer base {
+          html, body {
+            overflow: hidden;
+            overscroll-behavior: none;
+            height: 100%;
+          }
         }
       `}</style>
       {/* Without script nothing would ever reveal the hidden neighbours. */}
       <noscript>
-        <style>{'[data-carousel] > li, [data-carousel] img { opacity: 1 !important; }'}</style>
+        <style>{'@layer base { [data-carousel] > li, [data-carousel] img { opacity: 1 !important; } }'}</style>
       </noscript>
       <div className={styles.root}>
         <ul

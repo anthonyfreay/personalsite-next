@@ -15,6 +15,7 @@ import { images as cars } from './cars.js';
 import { images as places } from './places.js';
 import { images as events } from './events.js';
 import { images as sports } from './sports.js';
+import { picks as homePicks } from './home.js';
 
 /**
  * Add the high-resolution variant path for an image list.
@@ -50,8 +51,6 @@ export const galleriesByRoute = {
   '/events': events,
   '/sports': sports,
 };
-
-import { picks as homePicks } from './home.js';
 
 /**
  * The landing page photos: each `home.js` pick looked up in its gallery.

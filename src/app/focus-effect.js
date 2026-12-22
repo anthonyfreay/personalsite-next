@@ -108,8 +108,8 @@ export const keyframeScrolls = (context) => {
         const begin = focusMiddle(from, context);
         const span = focusMiddle(to, context) - begin;
         if (span === 0) return;
-        const t = (target - begin) / span;
-        if (t > 0 && t < 1) stops.add(from + (to - from) * t);
+        const fraction = (target - begin) / span;
+        if (fraction > 0 && fraction < 1) stops.add(from + (to - from) * fraction);
       });
     });
   });
