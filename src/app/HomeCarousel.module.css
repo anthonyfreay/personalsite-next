@@ -147,6 +147,8 @@
 @media (orientation: portrait) {
   .track {
     --gap: 2.5rem;
+    /* Clears the navbar: the opening frame starts here instead of mid-screen. */
+    --top-inset: 5rem;
 
     flex-direction: column;
     overflow-x: hidden;
@@ -156,7 +158,7 @@
 
   .frame:first-child {
     margin-inline-start: 0;
-    margin-block-start: calc(50dvh - var(--height) / 2);
+    margin-block-start: var(--top-inset);
   }
 
   .endFrame {

@@ -124,7 +124,21 @@ export default function HomeCarousel({ photos }) {
       const portrait = isPortraitViewport();
       const scrollPosition = portrait ? track.scrollTop : track.scrollLeft;
       const viewSize = portrait ? track.clientHeight : track.clientWidth;
-      const middle = scrollPosition + viewSize / 2;
+      let middle = scrollPosition + viewSize / 2;
+
+      // In portrait the opening frame is top-aligned, not centred, so at the
+      // start of the strip it is the focused frame although it is nowhere near
+      // the middle. Slide the focus point from that frame's centre to the
+      // plain middle as the strip scrolls to the second frame's snap position,
+      // so the opening frame is full size at rest and hands over smoothly.
+      if (portrait && geometry.length > 1) {
+        const openingCentre = geometry[0].start + geometry[0].size / 2;
+        const secondSnap = geometry[1].start + geometry[1].size / 2 - viewSize / 2;
+        const startOffset = openingCentre - viewSize / 2;
+        if (secondSnap > 0 && startOffset !== 0) {
+          middle += startOffset * Math.max(0, 1 - scrollPosition / secondSnap);
+        }
+      }
 
       const frames = geometry.map((frame, index) => {
         const offset = frame.start + frame.size / 2 - middle;
