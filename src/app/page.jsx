@@ -43,21 +43,6 @@ export default function Home() {
 
   return (
     <>
-      {/*
-        Server-rendered so the scroll lock is in effect on the very first
-        paint: only the carousel scrolls, never the page. Doing this from a
-        useEffect (as it once was) applied `position: fixed` to <body> after
-        hydration and shifted the whole page: CLS 0.41 on this route. React
-        removes this <style> on navigation away, so the lock is scoped to the
-        home page without any cleanup code.
-      */}
-      <style>{`
-        html, body {
-          overflow: hidden;
-          overscroll-behavior: none;
-          height: 100%;
-        }
-      `}</style>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

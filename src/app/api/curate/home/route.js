@@ -1,0 +1,44 @@
+// Dev-only endpoint behind the Home tab of /curate.
+//
+// GET  -> { picks, photos }: the saved landing page list, and every photo in
+//         every gallery for the contact sheet
+// POST { picks } -> rewrite src/lib/galleries/home.js to exactly that order
+//
+// Refuses outside `next dev` for the same reason /api/curate does: writing
+// source files from an HTTP handler is only acceptable on a developer's own
+// machine.
+
+import { NextResponse } from 'next/server';
+import { loadAllPhotos, loadHomePicks, saveHomePicks } from '@/lib/galleries/manifest-io';
+
+export const dynamic = 'force-dynamic';
+
+const DEV = process.env.NODE_ENV === 'development';
+
+const notFound = () => NextResponse.json({ error: 'Not found' }, { status: 404 });
+const badRequest = (message) => NextResponse.json({ error: message }, { status: 400 });
+
+export async function GET() {
+  if (!DEV) return notFound();
+  return NextResponse.json({
+    picks: await loadHomePicks(),
+    photos: await loadAllPhotos(),
+  });
+}
+
+export async function POST(request) {
+  if (!DEV) return notFound();
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return badRequest('Body must be JSON');
+  }
+
+  try {
+    return NextResponse.json(await saveHomePicks(body?.picks));
+  } catch (error) {
+    return badRequest(error.message);
+  }
+}

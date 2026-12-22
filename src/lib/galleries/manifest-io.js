@@ -18,6 +18,8 @@ export const GALLERIES = ['bw', 'live', 'people', 'cars', 'places', 'events', 's
 const MANIFEST_DIR = path.join(process.cwd(), 'src', 'lib', 'galleries');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const MOVED_FILE = path.join(MANIFEST_DIR, 'moved-images.json');
+const HOME_FILE = path.join(MANIFEST_DIR, 'home.js');
+const HOME_ARRAY_OPEN = 'export const picks = [';
 
 const ARRAY_OPEN = 'export const images = [';
 const ARRAY_CLOSE = '];';
@@ -93,6 +95,94 @@ export async function loadGallery(gallery) {
     width: num(line, 'width'),
     height: num(line, 'height'),
   }));
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * The landing page list (home.js)
+ * ---------------------------------------------------------------------------
+ *
+ * home.js is an ordered list of `src` strings that point into the gallery
+ * manifests; it owns no photos. The same line-based rewrite applies: one
+ * quoted src per line, no comments inside the array.
+ */
+
+async function readHome() {
+  const lines = (await readFile(HOME_FILE, 'utf8')).split('\n');
+  const open = lines.findIndex((line) => line.startsWith(HOME_ARRAY_OPEN));
+  if (open === -1) throw new Error(`home.js: no '${HOME_ARRAY_OPEN}'`);
+  const close = lines.findIndex((line, i) => i > open && line.startsWith(ARRAY_CLOSE));
+  if (close === -1) throw new Error('home.js: array is never closed');
+
+  const picks = [];
+  for (let i = open + 1; i < close; i += 1) {
+    if (!lines[i].trim()) continue;
+    const match = lines[i].match(/'([^']+)'/);
+    if (!match) throw new Error(`home.js line ${i + 1}: no src, refusing to rewrite`);
+    picks.push(match[1]);
+  }
+  return { head: lines.slice(0, open + 1), tail: lines.slice(close), picks };
+}
+
+async function writeHome({ head, tail }, picks) {
+  const body = picks.map((src) => `  '${src}',`);
+  await writeFile(HOME_FILE, [...head, ...body, ...tail].join('\n'), 'utf8');
+}
+
+/** The saved landing page picks, in order. */
+export async function loadHomePicks() {
+  return (await readHome()).picks;
+}
+
+/** Every photo in every gallery, tagged with its gallery: the contact sheet. */
+export async function loadAllPhotos() {
+  const photos = [];
+  for (const gallery of GALLERIES) {
+    for (const photo of await loadGallery(gallery)) photos.push({ ...photo, gallery });
+  }
+  return photos;
+}
+
+/**
+ * Save the landing page picks. Each must be a photo some gallery registers and
+ * appear once; an empty list is refused, since a landing page with no photos
+ * is a mistake and not a design.
+ */
+export async function saveHomePicks(picks) {
+  if (!Array.isArray(picks) || picks.some((src) => typeof src !== 'string')) {
+    throw new Error('picks must be an array of src strings');
+  }
+  if (picks.length === 0) throw new Error('Refusing to save an empty landing page');
+
+  const known = new Set();
+  for (const gallery of GALLERIES) {
+    for (const { src } of (await readManifest(gallery)).entries) known.add(src);
+  }
+  const seen = new Set();
+  for (const src of picks) {
+    if (!known.has(src)) throw new Error(`No gallery registers ${src}`);
+    if (seen.has(src)) throw new Error(`${src} listed twice`);
+    seen.add(src);
+  }
+
+  await writeHome(await readHome(), picks);
+  return { count: picks.length };
+}
+
+/**
+ * Keep home.js valid after a gallery save: a photo that moved is renamed in
+ * place, and a photo that was unregistered is dropped. Left alone, either
+ * would make the landing page throw on its next build.
+ */
+async function syncHomePicks({ renames, drops }) {
+  const home = await readHome();
+  const next = home.picks
+    .filter((src) => !drops.has(src))
+    .map((src) => renames.get(src) ?? src);
+  const renamed = home.picks.filter((src) => renames.has(src)).length;
+  const dropped = home.picks.filter((src) => drops.has(src)).length;
+  if (renamed || dropped) await writeHome(home, next);
+  return { renamed, dropped };
 }
 
 /**
@@ -260,10 +350,17 @@ export async function saveGallery(gallery, order, moves = []) {
   const movedSrcs = new Set(planned.map((p) => p.fromSrc));
   const removedSrcs = result.removedSrcs.filter((src) => !movedSrcs.has(src));
 
+  // home.js points at photos by src, so it must follow every rename and drop.
+  const home = await syncHomePicks({
+    renames: new Map(planned.map((p) => [p.fromSrc, p.toSrc])),
+    drops: new Set(removedSrcs),
+  });
+
   return {
     ...result,
     removed: removedSrcs.length,
     removedSrcs,
     moved: planned.map((p) => ({ from: p.fromSrc, to: p.toSrc, gallery: p.to })),
+    home,
   };
 }

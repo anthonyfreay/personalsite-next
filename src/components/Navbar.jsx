@@ -27,7 +27,9 @@ const galleryLabel = (pathname) =>
 
 export default function Navbar() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
+  // The curate preview renders the landing page in an iframe and has to look
+  // like it, navbar included.
+  const isHome = pathname === '/' || pathname === '/curate/preview';
   const label = galleryLabel(pathname);
   const [open, setOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);

@@ -320,6 +320,29 @@ function check() {
     missing.forEach((f) => console.log(`      ${c.red('missing file')}  ${f}`));
     orphans.forEach((f) => console.log(`      ${c.yellow('unreferenced')}  /${gallery}/${f}`));
   }
+
+  // home.js lists photos by src and owns none, so each pick must still be
+  // registered by some gallery (a removed or renamed photo breaks the build).
+  const registered = new Set();
+  for (const gallery of GALLERIES) {
+    for (const m of readManifest(gallery).matchAll(/src:\s*'([^']+)'/g)) registered.add(m[1]);
+  }
+  const homeFile = path.join(repoRoot, 'src', 'lib', 'galleries', 'home.js');
+  const homePicks = [...fs.readFileSync(homeFile, 'utf8').matchAll(/^\s+'([^']+)',\s*$/gm)].map(
+    (m) => m[1]
+  );
+  const dangling = homePicks.filter((src) => !registered.has(src));
+  const duplicates = homePicks.filter((src, i) => homePicks.indexOf(src) !== i);
+  const homeBad = dangling.length + duplicates.length;
+  problems += homeBad;
+  console.log(
+    `  home    ${String(homePicks.length).padStart(3)} picks    ${
+      homeBad === 0 ? c.green('ok') : c.red(`${homeBad} problem(s)`)
+    }`
+  );
+  dangling.forEach((f) => console.log(`      ${c.red('not in any gallery')}  ${f}`));
+  duplicates.forEach((f) => console.log(`      ${c.red('listed twice')}  ${f}`));
+
   console.log(
     problems === 0
       ? `\n${c.green('✓')} manifests and files agree\n`

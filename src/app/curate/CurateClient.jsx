@@ -262,9 +262,14 @@ export default function CurateClient({ galleries }) {
       const sent = data.moved?.length
         ? `, ${data.moved.length} sent to ${[...new Set(data.moved.map((m) => `/${m.gallery}`))].join(', ')}`
         : '';
+      // home.js points at photos by src and was kept in step with this save.
+      const home =
+        data.home?.renamed || data.home?.dropped
+          ? `; Home list: ${data.home.renamed} renamed, ${data.home.dropped} dropped`
+          : '';
       setStatus({
         state: 'saved',
-        message: `${data.kept} kept, ${data.removed} unregistered${sent}`,
+        message: `${data.kept} kept, ${data.removed} unregistered${sent}${home}`,
       });
     } catch (error) {
       setStatus({ state: 'error', message: error.message });

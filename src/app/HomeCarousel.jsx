@@ -246,65 +246,84 @@ export default function HomeCarousel({ photos }) {
   };
 
   return (
-    <div className={styles.root}>
-      <ul
-        ref={trackRef}
-        className={styles.track}
-        tabIndex={0}
-        aria-label="Selected photographs"
-        onKeyDown={onKeyDown}
-        style={{
-          '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
-          '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
-          '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
-        }}
-      >
-        {photos.map((photo, index) => {
-          const { ratio, srcSet, sizes } = describeFrame(photo);
-          return (
-            <li key={photo.src} className={styles.frame} style={{ '--ratio': ratio }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.src}
-                srcSet={srcSet}
-                sizes={sizes}
-                alt={photo.alt}
-                width={photo.width ?? DEFAULT_WIDTH}
-                height={photo.height ?? DEFAULT_HEIGHT}
-                className={styles.image}
-                // The opening frame and its neighbour are on screen at once;
-                // everything else waits until the strip is scrolled.
-                loading={index < 2 ? 'eager' : 'lazy'}
-                fetchPriority={index === 0 ? 'high' : undefined}
-                decoding="async"
-                draggable={false}
-              />
-            </li>
-          );
-        })}
-        <li className={`${styles.frame} ${styles.endFrame}`} data-fixed-size="true">
-          <Link href="/work" className={styles.endLink}>
-            View galleries <span aria-hidden="true">&rarr;</span>
-          </Link>
-        </li>
-      </ul>
+    <>
+      {/*
+        The scroll lock lives here, not in the page: only the carousel scrolls,
+        never the document, and /curate/preview renders this component too.
 
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowPrevious}`}
-        aria-label="Previous photo"
-        onClick={() => step(-1)}
-      >
-        <span aria-hidden="true">&larr;</span>
-      </button>
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowNext}`}
-        aria-label="Next photo"
-        onClick={() => step(1)}
-      >
-        <span aria-hidden="true">&rarr;</span>
-      </button>
-    </div>
+        Server-rendered so it is in effect on the very first paint. Doing this
+        from a useEffect (as it once was) applied `position: fixed` to <body>
+        after hydration and shifted the whole page: CLS 0.41 on this route.
+        React removes this <style> on navigation away, so the lock is scoped
+        to the route without any cleanup code.
+      */}
+      <style>{`
+        html, body {
+          overflow: hidden;
+          overscroll-behavior: none;
+          height: 100%;
+        }
+      `}</style>
+      <div className={styles.root}>
+        <ul
+          ref={trackRef}
+          className={styles.track}
+          tabIndex={0}
+          aria-label="Selected photographs"
+          onKeyDown={onKeyDown}
+          style={{
+            '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
+            '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
+            '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
+          }}
+        >
+          {photos.map((photo, index) => {
+            const { ratio, srcSet, sizes } = describeFrame(photo);
+            return (
+              <li key={photo.src} className={styles.frame} style={{ '--ratio': ratio }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.src}
+                  srcSet={srcSet}
+                  sizes={sizes}
+                  alt={photo.alt}
+                  width={photo.width ?? DEFAULT_WIDTH}
+                  height={photo.height ?? DEFAULT_HEIGHT}
+                  className={styles.image}
+                  // The opening frame and its neighbour are on screen at once;
+                  // everything else waits until the strip is scrolled.
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  fetchPriority={index === 0 ? 'high' : undefined}
+                  decoding="async"
+                  draggable={false}
+                />
+              </li>
+            );
+          })}
+          <li className={`${styles.frame} ${styles.endFrame}`} data-fixed-size="true">
+            <Link href="/work" className={styles.endLink}>
+              View galleries <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.arrowPrevious}`}
+          aria-label="Previous photo"
+          onClick={() => step(-1)}
+        >
+          <span aria-hidden="true">&larr;</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.arrowNext}`}
+          aria-label="Next photo"
+          onClick={() => step(1)}
+        >
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    </>
   );
 }
