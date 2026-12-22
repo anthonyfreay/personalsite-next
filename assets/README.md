@@ -6,6 +6,12 @@ if a file needs to be served, it belongs in `public/`.
 
 ## home-originals/
 
+> **Retired.** The landing page is now a carousel of gallery photos
+> (`src/lib/galleries/home.js`), so the tiers below are no longer served and
+> `public/home/` is gone. The masters stay only as source material; the tier
+> notes and commands below describe the old slideshow, and `HomeClient.jsx` no
+> longer exists.
+
 Full-resolution masters for the home page hero slideshow (26 JPEGs, ~350MB,
 up to 23.9MB each). These previously sat at `public/home/originals/`, which
 meant they were deployed and publicly downloadable at

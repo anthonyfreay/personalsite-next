@@ -6,6 +6,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 
 export const metadata = {
@@ -15,13 +16,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/places',
   },
   openGraph: {
-    title: 'Places by Anthony Freay',
+    title: shareTitle('Places'),
     description: 'Travel and street photography by Anthony Freay. Exploring cities, landscapes, and the moments in between.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/places_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/places',
   },
   twitter: {
-    title: 'Places by Anthony Freay',
+    title: shareTitle('Places'),
     description: 'Travel and street photography by Anthony Freay. Exploring cities, landscapes, and the moments in between.',
     images: ['https://www.anthonyfreay.com/covers/places_og.jpg'],
   },

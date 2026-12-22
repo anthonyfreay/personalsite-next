@@ -1,0 +1,220 @@
+/*
+  Landing page carousel.
+
+  One strip, two orientations. `(orientation: portrait)` flips the flex axis,
+  the scroll axis, the snap axis and the scroll-driven timeline together, so
+  the server renders the right layout on first paint (a JS width check would
+  render one and then shift to the other).
+
+  Native scrolling does the movement; the script only adds wheel-to-horizontal
+  and keyboard stepping.
+*/
+
+.root {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.track {
+  /* Room between frames; grows with the screen so a wide display is not packed. */
+  --gap: clamp(2.5rem, 5vw, 6.5rem);
+  --frame-max-width: var(--frame-max-width-landscape);
+
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior: contain;
+  /* The strip is the page here; a scrollbar would only be chrome. */
+  scrollbar-width: none;
+}
+
+/* The strip fills the screen, so the ring sits just inside its edges. */
+.track:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+}
+
+.track:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+  Frame size is derived once, here, for both orientations: as tall as the
+  frame height allows, narrowed if that would exceed the maximum width. The
+  photo keeps its own proportions, so nothing is cropped.
+*/
+.frame {
+  --width: min(calc(var(--frame-height) * var(--ratio)), var(--frame-max-width));
+  --height: calc(var(--width) / var(--ratio));
+
+  flex: none;
+  width: var(--width);
+  height: var(--height);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transition: opacity 0.4s ease;
+}
+
+/*
+  Server-rendered frames are all full size, because the server does not know
+  the screen: the real sizes are computed once the script has run. The opening
+  frame is full size either way, so it shows at once; the neighbours wait
+  (hidden, not shrunk-late) and fade in already at their proper size.
+
+  Opacity on the <li> is safe: unlike a transform it does not move the box
+  scroll-snap measures.
+*/
+.track:not([data-ready]) .frame:not(:first-child) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}
+
+/*
+  The first and last frames need room beside them so they can reach the
+  centre. Done with a margin sized from the frame itself rather than padding
+  on the track: padding would centre a frame of average width, leaving the
+  opening frame visibly off-centre until the first snap.
+*/
+.frame:first-child {
+  margin-inline-start: calc(50vw - var(--width) / 2);
+}
+
+.endFrame {
+  --width: 16rem;
+  --height: 4rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: calc(50vw - var(--width) / 2);
+}
+
+.endLink {
+  display: inline-block;
+  font-style: italic;
+  font-size: 1.25rem;
+  white-space: nowrap;
+  padding: 0.75rem 1rem;
+}
+
+.endLink:hover {
+  color: var(--colorHover);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.5s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/*
+  The focus shrink is applied by HomeCarousel.jsx to the content of each <li>,
+  never to the <li>: scroll-snap measures the transformed box, so a transform
+  there moves the snap stops.
+*/
+.photo,
+.endLink {
+  will-change: transform, opacity;
+}
+
+/*
+  Fade in on load. Held at 0 until the image sets data-loaded; the opening
+  frame carries no data-fade, so it is never hidden waiting for script.
+*/
+.image[data-fade]:not([data-loaded]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+}
+
+.arrow {
+  display: none;
+}
+
+@media (hover: hover) and (orientation: landscape) {
+  .arrow {
+    display: block;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 5;
+    padding: 1rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.6;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .arrow:hover,
+  .arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .arrowPrevious {
+    left: 1rem;
+  }
+
+  .arrowNext {
+    right: 1rem;
+  }
+}
+
+@media (orientation: portrait) {
+  .track {
+    --gap: 2.5rem;
+    --frame-max-width: var(--frame-max-width-portrait);
+    /* Clears the navbar: the opening frame starts here instead of mid-screen. */
+    --top-inset: 5rem;
+
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+  }
+
+  .frame:first-child {
+    margin-inline-start: 0;
+    margin-block-start: var(--top-inset);
+  }
+
+  .endFrame {
+    margin-inline-end: 0;
+    margin-block-end: calc(50dvh - var(--height) / 2);
+  }
+}

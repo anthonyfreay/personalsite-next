@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icons from './Icons';
+import { isHomePath } from '@/lib/constants';
 import styles from './SiteRule.module.css';
 
 /*
@@ -24,7 +25,7 @@ import styles from './SiteRule.module.css';
 export default function SiteRule() {
   const pathname = usePathname();
 
-  if (pathname === '/') {
+  if (isHomePath(pathname)) {
     return null;
   }
 

@@ -12,12 +12,14 @@
 
 import { readFile, writeFile, rename, access } from 'node:fs/promises';
 import path from 'node:path';
+import { parseHome } from './home-file.js';
 
 export const GALLERIES = ['bw', 'live', 'people', 'cars', 'places', 'events', 'sports'];
 
 const MANIFEST_DIR = path.join(process.cwd(), 'src', 'lib', 'galleries');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');
 const MOVED_FILE = path.join(MANIFEST_DIR, 'moved-images.json');
+const HOME_FILE = path.join(MANIFEST_DIR, 'home.js');
 
 const ARRAY_OPEN = 'export const images = [';
 const ARRAY_CLOSE = '];';
@@ -93,6 +95,87 @@ export async function loadGallery(gallery) {
     width: num(line, 'width'),
     height: num(line, 'height'),
   }));
+}
+
+/*
+ * ---------------------------------------------------------------------------
+ * The landing page list (home.js)
+ * ---------------------------------------------------------------------------
+ *
+ * home.js is an ordered list of `src` strings that point into the gallery
+ * manifests; it owns no photos. The same line-based rewrite applies: one
+ * quoted src per line, no comments inside the array.
+ */
+
+const readHome = async () => parseHome(await readFile(HOME_FILE, 'utf8'));
+
+async function writeHome({ head, tail }, picks) {
+  const body = picks.map((src) => `  '${src}',`);
+  await writeFile(HOME_FILE, [...head, ...body, ...tail].join('\n'), 'utf8');
+}
+
+/** The saved landing page picks, in order. */
+export async function loadHomePicks() {
+  return (await readHome()).picks;
+}
+
+/** Every move recorded so far, oldest first, as [{ from, to }]. */
+export async function loadMovedImages() {
+  return JSON.parse(await readFile(MOVED_FILE, 'utf8'));
+}
+
+/** Every photo in every gallery, tagged with its gallery: the contact sheet. */
+export async function loadAllPhotos() {
+  const photos = [];
+  for (const gallery of GALLERIES) {
+    for (const photo of await loadGallery(gallery)) photos.push({ ...photo, gallery });
+  }
+  return photos;
+}
+
+/**
+ * Save the landing page picks. Each must be a photo some gallery registers and
+ * appear once; an empty list is refused, since a landing page with no photos
+ * is a mistake and not a design.
+ */
+export async function saveHomePicks(picks) {
+  if (!Array.isArray(picks) || picks.some((src) => typeof src !== 'string')) {
+    throw new Error('picks must be an array of src strings');
+  }
+  if (picks.length === 0) throw new Error('Refusing to save an empty landing page');
+
+  const known = new Set();
+  for (const gallery of GALLERIES) {
+    for (const { src } of (await readManifest(gallery)).entries) known.add(src);
+  }
+  const seen = new Set();
+  for (const src of picks) {
+    if (!known.has(src)) throw new Error(`No gallery registers ${src}`);
+    if (seen.has(src)) throw new Error(`${src} listed twice`);
+    seen.add(src);
+  }
+
+  await writeHome(await readHome(), picks);
+  return { count: picks.length };
+}
+
+/**
+ * The picks home.js needs after a gallery save: a photo that moved is renamed
+ * in place, and a photo that was unregistered is dropped. Left alone, either
+ * would make the landing page throw on its next build.
+ */
+function planHomeSync({ picks }, { renames, drops }) {
+  const next = picks.filter((src) => !drops.has(src)).map((src) => renames.get(src) ?? src);
+  if (picks.length > 0 && next.length === 0) {
+    throw new Error(
+      'This would empty the landing page: add another photo on the Home tab first'
+    );
+  }
+  return {
+    next,
+    renamed: picks.filter((src) => renames.has(src)).length,
+    dropped: picks.filter((src) => drops.has(src)).length,
+  };
 }
 
 /**
@@ -175,14 +258,33 @@ function rewriteLine(line, fromSrc, toSrc) {
 }
 
 /**
+ * The redirect list with `moves` added. A photo's destination is a real file
+ * again, so any redirect away from it goes, and earlier redirects to a photo
+ * follow it on. Without both, moving a photo away and back would loop.
+ */
+function addRedirects(redirects, moves) {
+  return moves.reduce(
+    (current, { fromSrc, toSrc }) => [
+      ...current
+        .filter(({ from }) => from !== toSrc)
+        .map(({ from, to }) => ({ from, to: to === fromSrc ? toSrc : to }))
+        .filter(({ from, to }) => from !== to),
+      { from: fromSrc, to: toSrc },
+    ],
+    redirects
+  );
+}
+
+/**
  * Apply `order` to `gallery` and move `moves` out of it, in one operation.
  *
  * `moves` is [{ src, to }]. Moved entries must not also appear in `order` --
  * the caller decides an entry's fate once.
  *
- * Validation happens before anything is written, and the file renames are
- * rolled back if a later one fails, so a rejected save leaves the tree as it
- * was rather than half-moved.
+ * Everything that can reject the save -- the moves, the order, and parsing each
+ * file that will be rewritten -- happens before anything is written, and the
+ * file renames are rolled back if a later one fails, so a rejected save leaves
+ * the tree as it was rather than half-moved.
  */
 export async function saveGallery(gallery, order, moves = []) {
   const source = await readManifest(gallery);
@@ -215,6 +317,26 @@ export async function saveGallery(gallery, order, moves = []) {
     planned.push({ entry, to, fromSrc: src, toSrc });
   }
 
+  const ordered = new Set();
+  for (const src of order) {
+    if (!bySrc.has(src)) throw new Error(`${gallery}: unknown image ${src}`);
+    if (ordered.has(src)) throw new Error(`${gallery}: ${src} listed twice`);
+    ordered.add(src);
+  }
+
+  const targets = new Map();
+  for (const { to } of planned) {
+    if (!targets.has(to)) targets.set(to, await readManifest(to));
+  }
+  const redirects = planned.length ? JSON.parse(await readFile(MOVED_FILE, 'utf8')) : [];
+
+  // home.js points at photos by src, so it must follow every rename and drop.
+  const home = await readHome();
+  const homeSync = planHomeSync(home, {
+    renames: new Map(planned.map((plan) => [plan.fromSrc, plan.toSrc])),
+    drops: new Set([...bySrc.keys()].filter((src) => !ordered.has(src) && !claimed.has(src))),
+  });
+
   // --- rename files, rolling back if any step fails ---
   const renamed = [];
   try {
@@ -239,8 +361,8 @@ export async function saveGallery(gallery, order, moves = []) {
   }
 
   for (const [target, plans] of byTarget) {
-    const t = await readManifest(target);
-    const appended = plans.map((p) => rewriteLine(p.entry.line, p.fromSrc, p.toSrc));
+    const t = targets.get(target);
+    const appended = plans.map((plan) => rewriteLine(plan.entry.line, plan.fromSrc, plan.toSrc));
     const lines = [...t.head, ...t.entries.map((e) => e.line), ...appended, ...t.tail];
     await writeFile(t.file, lines.join('\n'), 'utf8');
   }
@@ -250,20 +372,23 @@ export async function saveGallery(gallery, order, moves = []) {
 
   // --- record the redirects ---
   if (planned.length) {
-    const current = JSON.parse(await readFile(MOVED_FILE, 'utf8'));
-    current.push(...planned.map((p) => ({ from: p.fromSrc, to: p.toSrc })));
-    await writeFile(MOVED_FILE, `${JSON.stringify(current, null, 2)}\n`, 'utf8');
+    const next = addRedirects(redirects, planned);
+    await writeFile(MOVED_FILE, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
   }
 
   // saveGalleryOrder counts anything absent from `order` as removed, which
   // would fold the moves into the unregistered tally. A move is not a removal.
-  const movedSrcs = new Set(planned.map((p) => p.fromSrc));
+  const movedSrcs = new Set(planned.map((plan) => plan.fromSrc));
   const removedSrcs = result.removedSrcs.filter((src) => !movedSrcs.has(src));
+
+  const { next, renamed: renamedPicks, dropped } = homeSync;
+  if (renamedPicks || dropped) await writeHome(home, next);
 
   return {
     ...result,
     removed: removedSrcs.length,
     removedSrcs,
-    moved: planned.map((p) => ({ from: p.fromSrc, to: p.toSrc, gallery: p.to })),
+    moved: planned.map((plan) => ({ from: plan.fromSrc, to: plan.toSrc, gallery: plan.to })),
+    home: { renamed: renamedPicks, dropped },
   };
 }

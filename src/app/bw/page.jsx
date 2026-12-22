@@ -6,6 +6,7 @@ import {
   breadcrumbJsonLd,
   siteGraphJsonLd,
 } from '@/lib/structured-data';
+import { shareTitle } from '@/lib/constants';
 
 export const metadata = {
   title: 'Black & White | Anthony Freay',
@@ -14,13 +15,13 @@ export const metadata = {
     canonical: 'https://www.anthonyfreay.com/bw',
   },
   openGraph: {
-    title: 'Black & White by Anthony Freay',
+    title: shareTitle('Black & White'),
     description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
     images: [{ url: 'https://www.anthonyfreay.com/covers/bw_og.jpg', width: 1200, height: 630 }],
     url: 'https://www.anthonyfreay.com/bw',
   },
   twitter: {
-    title: 'Black & White by Anthony Freay',
+    title: shareTitle('Black & White'),
     description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
     images: ['https://www.anthonyfreay.com/covers/bw_og.jpg'],
   },

@@ -7,10 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run dev` - start local dev server (http://localhost:3000)
 - `npm run build` - production build, then regenerates `public/sitemap.xml`
 - `npm run start` - start built app
+- `npm test` - run the tests in `tests/` with Node's built-in runner (no dependency; needs Node 22.12+ to import the `.js` modules)
 - `npm run lint` - run ESLint (flat config, `eslint-config-next/core-web-vitals`)
 - `npm run generate-sitemap` - regenerate `public/sitemap.xml` without a full build
 
-There is no test suite in this repo.
+Tests cover the curate writers and the carousel's focus geometry; there are no component or browser tests. `tests/` is excluded from Vercel uploads.
 
 ## Architecture
 

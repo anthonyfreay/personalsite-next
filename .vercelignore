@@ -1,4 +1,8 @@
-# Source masters for the home page hero slideshow. Version-controlled, but
-# never deployed: the shipped tiers in public/home/ are generated from these.
+# Source masters for the retired home page hero slideshow (its shipped tiers
+# in public/home/ were removed when the landing page became a carousel).
+# Version-controlled, but never deployed.
 # Excluding them keeps ~350MB out of every Vercel build upload.
 assets/
+
+# Run locally with `npm test`; the build never reads them.
+tests/

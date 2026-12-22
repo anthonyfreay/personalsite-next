@@ -147,17 +147,6 @@
     line-height: normal;
   }
 
-  /*
-    The `!important` here still wins from inside a layer: important
-    declarations invert layer precedence, so base beats utilities for these.
-  */
-  html.home-dark,
-  html.home-dark body {
-    background-color: var(--mainColorDark) !important;
-    overflow: hidden !important;
-    overscroll-behavior: none;
-  }
-
   * {
     margin: 0;
     padding: 0;

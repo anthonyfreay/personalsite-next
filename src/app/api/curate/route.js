@@ -10,6 +10,7 @@
 // handler is compiled either way -- this makes the deployed copy inert.
 
 import { NextResponse } from 'next/server';
+import { rejectForeignWrite } from '@/lib/galleries/dev-request';
 import { GALLERIES, isGallery, loadGallery, saveGallery } from '@/lib/galleries/manifest-io';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +32,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   if (!DEV) return notFound();
+  const refusal = rejectForeignWrite(request);
+  if (refusal) return NextResponse.json({ error: refusal }, { status: 403 });
 
   let body;
   try {

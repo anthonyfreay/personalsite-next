@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Icons from './Icons';
-import { ROUTES } from '@/lib/constants';
+import { ROUTES, isHomePath } from '@/lib/constants';
 import styles from './Navbar.module.css';
 
 const navLinks = [
@@ -27,7 +27,7 @@ const galleryLabel = (pathname) =>
 
 export default function Navbar() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
+  const isHome = isHomePath(pathname);
   const label = galleryLabel(pathname);
   const [open, setOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);

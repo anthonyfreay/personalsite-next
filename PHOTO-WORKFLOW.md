@@ -263,7 +263,7 @@ on a retina display — the same softness the galleries had before `-hd`.
 
 ## The home page hero is separate
 
-The hero slideshow uses its own tiers and is **not** handled by this script. Masters live in `assets/home-originals/` (version-controlled, excluded from deploys); see [`assets/README.md`](assets/README.md) for the `cwebp` commands and the tier table. Adding a hero image also means editing `HERO_IMAGES` in `src/app/HomeClient.jsx`.
+The landing page carousel does not use this script's files separately: it shows photos that already live in a gallery, listed by `src` in `src/lib/galleries/home.js` (first entry is the opening frame). Add the photo to its gallery first, then pick it in the **Home** tab of `/curate` (`npm run dev`, then `/curate`), which previews the carousel in both orientations and writes `home.js`. `/curate` keeps `home.js` valid when it moves or unregisters a photo, and `add-photos --check` verifies every pick is still registered.
 
 ---
 

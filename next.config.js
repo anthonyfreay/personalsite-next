@@ -11,6 +11,13 @@ const movedImages = require('./src/lib/galleries/moved-images.json');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lets a phone on the same Wi-Fi load the dev server. Without this Next
+  // blocks the dev-only JS chunks from any host but localhost, so the page
+  // server-renders but never hydrates: native scrolling works, and everything
+  // scripted (the carousel's focus effect, arrows, wheel mapping) silently
+  // does not. Set DEV_ORIGIN in .env.local to this machine's LAN address, taken
+  // from the log line "Blocked cross-origin request ... from <address>".
+  allowedDevOrigins: process.env.DEV_ORIGIN ? [process.env.DEV_ORIGIN] : [],
   images: {
     // The optimizer is off deliberately. Enabling it (a92b8b5) gave the
     // galleries real srcsets, but 232 photos across ten deviceSizes and two
