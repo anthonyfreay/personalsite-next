@@ -37,6 +37,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { parseHome } from '../src/lib/galleries/home-file.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
@@ -328,9 +329,7 @@ function check() {
     for (const m of readManifest(gallery).matchAll(/src:\s*'([^']+)'/g)) registered.add(m[1]);
   }
   const homeFile = path.join(repoRoot, 'src', 'lib', 'galleries', 'home.js');
-  const homePicks = [...fs.readFileSync(homeFile, 'utf8').matchAll(/^\s+'([^']+)',\s*$/gm)].map(
-    (m) => m[1]
-  );
+  const { picks: homePicks } = parseHome(fs.readFileSync(homeFile, 'utf8'));
   const dangling = homePicks.filter((src) => !registered.has(src));
   const duplicates = homePicks.filter((src, i) => homePicks.indexOf(src) !== i);
   const homeBad = dangling.length + duplicates.length;
