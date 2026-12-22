@@ -56,6 +56,98 @@ const prefersReducedMotion = () =>
 
 const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').matches;
 
+// Sampling step when baking the focus effect into scroll-linked animations.
+const SAMPLE_STEP_PX = 1;
+// How far a simplified keyframe track may stray from the sampled one.
+const SCALE_TOLERANCE = 0.0005;
+const SHIFT_TOLERANCE_PX = 0.05;
+const OPACITY_TOLERANCE = 0.002;
+
+/**
+ * The focus effect as a pure function of scroll position: how large, how far
+ * shifted and how faded each frame is when the strip is scrolled to `scroll`.
+ *
+ * Frames shrink away from the centre, and each also shifts toward it by the
+ * combined space lost by every frame between it and the centre (plus half its
+ * own), so every gap stays the layout gap. CSS cannot express that shift: it
+ * depends on other frames' widths.
+ *
+ * `geometry` is each frame's { start, size } along the scroll axis, `fixedSize`
+ * marks frames that take the shift but never shrink.
+ */
+const focusAt = (scroll, { geometry, viewSize, portrait, fixedSize }) => {
+  let middle = scroll + viewSize / 2;
+
+  // In portrait the opening frame is top-aligned, not centred, so at the start
+  // of the strip it is the focused frame although it is nowhere near the
+  // middle. Slide the focus point from that frame's centre to the plain middle
+  // as the strip scrolls to the second frame's snap position, so the opening
+  // frame is full size at rest and hands over smoothly.
+  if (portrait && geometry.length > 1) {
+    const openingCentre = geometry[0].start + geometry[0].size / 2;
+    const secondSnap = geometry[1].start + geometry[1].size / 2 - viewSize / 2;
+    const startOffset = openingCentre - viewSize / 2;
+    if (secondSnap > 0 && startOffset !== 0) {
+      middle += startOffset * Math.max(0, 1 - scroll / secondSnap);
+    }
+  }
+
+  const frames = geometry.map((frame, index) => {
+    const offset = frame.start + frame.size / 2 - middle;
+    // Reaches 1 when the frame has fully left the view, as view() progress
+    // does: symmetric around the middle whatever the frame's width.
+    const distance = Math.min(1, Math.abs(offset) / (viewSize / 2 + frame.size / 2));
+    const scale = fixedSize[index] ? 1 : 1 - (1 - MIN_SCALE) * distance;
+    return { offset, distance, scale, lost: (1 - scale) * frame.size };
+  });
+
+  // Walk outward from the centre on each side. Scaling about the frame's
+  // centre frees (1 - scale) / 2 of its size on each side; pinning the edge
+  // that faces the centre means shifting by that half, on top of the space
+  // lost by every nearer frame.
+  const shifts = new Array(frames.length).fill(0);
+  let lostSoFar = 0;
+  for (let index = 0; index < frames.length; index += 1) {
+    if (frames[index].offset <= 0) continue;
+    shifts[index] = -(lostSoFar + frames[index].lost / 2);
+    lostSoFar += frames[index].lost;
+  }
+  lostSoFar = 0;
+  for (let index = frames.length - 1; index >= 0; index -= 1) {
+    if (frames[index].offset > 0) continue;
+    shifts[index] = lostSoFar + frames[index].lost / 2;
+    lostSoFar += frames[index].lost;
+  }
+
+  return frames.map((frame, index) => ({
+    scale: frame.scale,
+    shift: shifts[index],
+    opacity: 1 - (1 - MIN_OPACITY) * frame.distance,
+  }));
+};
+
+/**
+ * Drop sampled points that lie on the line between their neighbours. The
+ * effect is piecewise linear in scroll, so this keeps only its kinks and turns
+ * thousands of samples into a handful of keyframes per frame.
+ */
+const simplify = (points) => {
+  const kept = [points[0]];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const last = kept[kept.length - 1];
+    const next = points[i + 1];
+    const t = (points[i].offset - last.offset) / (next.offset - last.offset);
+    const lerp = (key) => last[key] + (next[key] - last[key]) * t;
+    const onLine =
+      Math.abs(points[i].scale - lerp('scale')) <= SCALE_TOLERANCE &&
+      Math.abs(points[i].shift - lerp('shift')) <= SHIFT_TOLERANCE_PX &&
+      Math.abs(points[i].opacity - lerp('opacity')) <= OPACITY_TOLERANCE;
+    if (!onLine) kept.push(points[i]);
+  }
+  kept.push(points[points.length - 1]);
+  return kept;
+};
+
 export default function HomeCarousel({ photos }) {
   const trackRef = useRef(null);
 
@@ -94,14 +186,14 @@ export default function HomeCarousel({ photos }) {
     [currentIndex]
   );
 
-  // Focus effect: the frame nearest the centre is full size and the rest shrink
-  // away, packed against it with even gaps.
+  // Focus effect (see focusAt). Two ways to apply it:
   //
-  // This is script, not a CSS scroll-driven animation, because even gaps need
-  // each frame to shift by the combined shrinkage of every frame between it and
-  // the centre, which depends on their widths and which CSS cannot express.
-  // A per-frame shift only closes the gap to the focused frame: the gap between
-  // the second and third frames stays open by however much the second shrank.
+  //   - Scroll-linked animations, where supported. The whole effect is baked
+  //     into keyframes once and driven by the scroll position on the
+  //     compositor, so it stays locked to the scroll. A scroll handler cannot
+  //     do that on iOS: Safari scrolls off the main thread, the handler's
+  //     positions arrive a frame or two stale, and a fast swipe visibly jitters.
+  //   - A scroll handler, as the fallback.
   //
   // Only the content inside each <li> is transformed. Scroll-snap derives its
   // stops from the transformed geometry of the snapping box, so a transform on
@@ -113,96 +205,98 @@ export default function HomeCarousel({ photos }) {
     const items = [...track.children];
     const targets = items.map((item) => item.firstElementChild);
     // The final "View galleries" frame keeps its size; it only takes the shift.
-    const isFixedSize = items.map((item) => item.dataset.fixedSize === 'true');
-    let geometry = [];
+    const fixedSize = items.map((item) => item.dataset.fixedSize === 'true');
+    const canLinkToScroll =
+      typeof ScrollTimeline !== 'undefined' && typeof Element.prototype.animate === 'function';
+
+    let context = null;
+    let animations = [];
     let frameRequest = 0;
 
     // Layout positions along the scroll axis. The <li>s carry no transform, so
     // these never change while scrolling and are measured once per resize.
     const measure = () => {
       const portrait = isPortraitViewport();
-      geometry = items.map((item) => ({
-        start: portrait ? item.offsetTop : item.offsetLeft,
-        size: portrait ? item.offsetHeight : item.offsetWidth,
-      }));
+      context = {
+        portrait,
+        fixedSize,
+        viewSize: portrait ? track.clientHeight : track.clientWidth,
+        maxScroll: portrait
+          ? track.scrollHeight - track.clientHeight
+          : track.scrollWidth - track.clientWidth,
+        geometry: items.map((item) => ({
+          start: portrait ? item.offsetTop : item.offsetLeft,
+          size: portrait ? item.offsetHeight : item.offsetWidth,
+        })),
+      };
+    };
+
+    const apply = (target, { scale, shift, opacity }) => {
+      target.style.scale = String(scale);
+      target.style.translate = context.portrait ? `0 ${shift}px` : `${shift}px 0`;
+      target.style.opacity = String(opacity);
+    };
+
+    const clearAnimations = () => {
+      animations.forEach((animation) => animation.cancel());
+      animations = [];
+    };
+
+    const bake = () => {
+      const timeline = new ScrollTimeline({
+        source: track,
+        axis: context.portrait ? 'y' : 'x',
+      });
+      const samples = [];
+      for (let at = 0; ; at += SAMPLE_STEP_PX) {
+        const position = Math.min(at, context.maxScroll);
+        samples.push({ offset: position / context.maxScroll, states: focusAt(position, context) });
+        if (position === context.maxScroll) break;
+      }
+
+      targets.forEach((target, index) => {
+        // Inline styles from the fallback would stack with the animation.
+        target.style.scale = '';
+        target.style.translate = '';
+        target.style.opacity = '';
+        const keyframes = simplify(
+          samples.map(({ offset, states }) => ({ offset, ...states[index] }))
+        ).map(({ offset, scale, shift, opacity }) => ({
+          offset,
+          scale: String(scale),
+          translate: context.portrait ? `0 ${shift}px` : `${shift}px 0`,
+          opacity: String(opacity),
+        }));
+        animations.push(target.animate(keyframes, { timeline, fill: 'both', easing: 'linear' }));
+      });
     };
 
     const update = () => {
       frameRequest = 0;
-      const portrait = isPortraitViewport();
-      const scrollPosition = portrait ? track.scrollTop : track.scrollLeft;
-      const viewSize = portrait ? track.clientHeight : track.clientWidth;
-      let middle = scrollPosition + viewSize / 2;
-
-      // In portrait the opening frame is top-aligned, not centred, so at the
-      // start of the strip it is the focused frame although it is nowhere near
-      // the middle. Slide the focus point from that frame's centre to the
-      // plain middle as the strip scrolls to the second frame's snap position,
-      // so the opening frame is full size at rest and hands over smoothly.
-      if (portrait && geometry.length > 1) {
-        const openingCentre = geometry[0].start + geometry[0].size / 2;
-        const secondSnap = geometry[1].start + geometry[1].size / 2 - viewSize / 2;
-        const startOffset = openingCentre - viewSize / 2;
-        if (secondSnap > 0 && startOffset !== 0) {
-          middle += startOffset * Math.max(0, 1 - scrollPosition / secondSnap);
-        }
-      }
-
-      const frames = geometry.map((frame, index) => {
-        const offset = frame.start + frame.size / 2 - middle;
-        // Reaches 1 when the frame has fully left the view, as view() progress
-        // does: symmetric around the middle whatever the frame's width.
-        const distance = Math.min(1, Math.abs(offset) / (viewSize / 2 + frame.size / 2));
-        const scale = isFixedSize[index] ? 1 : 1 - (1 - MIN_SCALE) * distance;
-        return { offset, distance, scale, lost: (1 - scale) * frame.size };
-      });
-
-      // Walk outward from the centre on each side. A frame's shift is the
-      // space lost by every frame nearer the centre; its own shrink is pinned
-      // to the edge facing the centre, so it adds nothing to its own shift.
-      const shifts = new Array(frames.length).fill(0);
-      let lostSoFar = 0;
-      for (let index = 0; index < frames.length; index += 1) {
-        if (frames[index].offset <= 0) continue;
-        shifts[index] = -lostSoFar;
-        lostSoFar += frames[index].lost;
-      }
-      lostSoFar = 0;
-      for (let index = frames.length - 1; index >= 0; index -= 1) {
-        if (frames[index].offset > 0) continue;
-        shifts[index] = lostSoFar;
-        lostSoFar += frames[index].lost;
-      }
-
-      frames.forEach((frame, index) => {
-        const target = targets[index];
-        const afterMiddle = frame.offset > 0;
-        const origin = portrait
-          ? `50% ${afterMiddle ? '0%' : '100%'}`
-          : `${afterMiddle ? '0%' : '100%'} 50%`;
-        target.style.transformOrigin = origin;
-        target.style.scale = String(frame.scale);
-        target.style.translate = portrait ? `0 ${shifts[index]}px` : `${shifts[index]}px 0`;
-        target.style.opacity = String(1 - (1 - MIN_OPACITY) * frame.distance);
-      });
+      const scroll = context.portrait ? track.scrollTop : track.scrollLeft;
+      focusAt(scroll, context).forEach((state, index) => apply(targets[index], state));
     };
 
     const requestUpdate = () => {
-      if (!frameRequest) frameRequest = requestAnimationFrame(update);
-    };
-    const remeasure = () => {
-      measure();
-      requestUpdate();
+      if (animations.length === 0 && !frameRequest) frameRequest = requestAnimationFrame(update);
     };
 
-    remeasure();
+    const rebuild = () => {
+      clearAnimations();
+      measure();
+      if (canLinkToScroll && context.maxScroll > 0) bake();
+      else requestUpdate();
+    };
+
+    rebuild();
     track.addEventListener('scroll', requestUpdate, { passive: true });
-    const resizeObserver = new ResizeObserver(remeasure);
+    const resizeObserver = new ResizeObserver(rebuild);
     resizeObserver.observe(track);
     return () => {
       track.removeEventListener('scroll', requestUpdate);
       resizeObserver.disconnect();
       cancelAnimationFrame(frameRequest);
+      clearAnimations();
     };
   }, []);
 
