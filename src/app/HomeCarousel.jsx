@@ -72,6 +72,10 @@ const markIfLoaded = (image) => {
   if (image?.complete) markLoaded(image);
 };
 
+// How long the strip must be still before an arrow step counts as finished.
+// Timed rather than `scrollend`, which older Safari lacks.
+const STEP_SETTLE_MS = 150;
+
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -79,6 +83,15 @@ const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').ma
 
 export default function HomeCarousel({ photos }) {
   const trackRef = useRef(null);
+  // Where an arrow step is heading. A second press during a smooth scroll must
+  // count from there: the scroll position has barely moved yet.
+  const pendingIndex = useRef(null);
+  const settleTimer = useRef(0);
+
+  const settleLater = useCallback(() => {
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => { pendingIndex.current = null; }, STEP_SETTLE_MS);
+  }, []);
 
   // The frame in focus, judged as the focus effect judges it.
   const currentIndex = useCallback(() => {
@@ -91,16 +104,36 @@ export default function HomeCarousel({ photos }) {
   const step = useCallback(
     (direction) => {
       const frames = [...trackRef.current.children];
-      const target = frames[currentIndex() + direction];
+      const next = (pendingIndex.current ?? currentIndex()) + direction;
+      const target = frames[next];
       if (!target) return;
+      pendingIndex.current = next;
+      settleLater();
       target.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
         inline: 'center',
         block: 'center',
       });
     },
-    [currentIndex]
+    [currentIndex, settleLater]
   );
+
+  // Scrolling keeps a step pending; the visitor taking over by hand ends it.
+  useEffect(() => {
+    const track = trackRef.current;
+    const onScroll = () => {
+      if (pendingIndex.current !== null) settleLater();
+    };
+    const takeOver = () => { pendingIndex.current = null; };
+    const manualInputs = ['wheel', 'pointerdown', 'touchstart'];
+    track.addEventListener('scroll', onScroll, { passive: true });
+    manualInputs.forEach((type) => track.addEventListener(type, takeOver, { passive: true }));
+    return () => {
+      clearTimeout(settleTimer.current);
+      track.removeEventListener('scroll', onScroll);
+      manualInputs.forEach((type) => track.removeEventListener(type, takeOver));
+    };
+  }, [settleLater]);
 
   // Focus effect (see focusAt). Two ways to apply it:
   //
