@@ -18,6 +18,10 @@ const BASE_SHORT_EDGE = 450;
 const HD_LONG_EDGE = 1620;
 const HD_SHORT_EDGE = 1080;
 
+// Frames shrink and fade as they leave the centre.
+const MIN_SCALE = 0.35;
+const MIN_OPACITY = 0.55;
+
 const FRAME_HEIGHT_VH = 70;
 const FRAME_MAX_WIDTH_VW = 70;
 
@@ -81,6 +85,104 @@ export default function HomeCarousel({ photos }) {
     },
     [currentIndex]
   );
+
+  // Focus effect: the frame nearest the centre is full size and the rest shrink
+  // away, packed against it with even gaps.
+  //
+  // This is script, not a CSS scroll-driven animation, because even gaps need
+  // each frame to shift by the combined shrinkage of every frame between it and
+  // the centre, which depends on their widths and which CSS cannot express.
+  // A per-frame shift only closes the gap to the focused frame: the gap between
+  // the second and third frames stays open by however much the second shrank.
+  //
+  // Only the content inside each <li> is transformed. Scroll-snap derives its
+  // stops from the transformed geometry of the snapping box, so a transform on
+  // the <li> itself moved the stops and frames rested off-centre.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const track = trackRef.current;
+    const items = [...track.children];
+    const targets = items.map((item) => item.firstElementChild);
+    // The final "View galleries" frame keeps its size; it only takes the shift.
+    const isFixedSize = items.map((item) => item.dataset.fixedSize === 'true');
+    let geometry = [];
+    let frameRequest = 0;
+
+    // Layout positions along the scroll axis. The <li>s carry no transform, so
+    // these never change while scrolling and are measured once per resize.
+    const measure = () => {
+      const portrait = isPortraitViewport();
+      geometry = items.map((item) => ({
+        start: portrait ? item.offsetTop : item.offsetLeft,
+        size: portrait ? item.offsetHeight : item.offsetWidth,
+      }));
+    };
+
+    const update = () => {
+      frameRequest = 0;
+      const portrait = isPortraitViewport();
+      const scrollPosition = portrait ? track.scrollTop : track.scrollLeft;
+      const viewSize = portrait ? track.clientHeight : track.clientWidth;
+      const middle = scrollPosition + viewSize / 2;
+
+      const frames = geometry.map((frame, index) => {
+        const offset = frame.start + frame.size / 2 - middle;
+        // Reaches 1 when the frame has fully left the view, as view() progress
+        // does: symmetric around the middle whatever the frame's width.
+        const distance = Math.min(1, Math.abs(offset) / (viewSize / 2 + frame.size / 2));
+        const scale = isFixedSize[index] ? 1 : 1 - (1 - MIN_SCALE) * distance;
+        return { offset, distance, scale, lost: (1 - scale) * frame.size };
+      });
+
+      // Walk outward from the centre on each side. A frame's shift is the
+      // space lost by every frame nearer the centre; its own shrink is pinned
+      // to the edge facing the centre, so it adds nothing to its own shift.
+      const shifts = new Array(frames.length).fill(0);
+      let lostSoFar = 0;
+      for (let index = 0; index < frames.length; index += 1) {
+        if (frames[index].offset <= 0) continue;
+        shifts[index] = -lostSoFar;
+        lostSoFar += frames[index].lost;
+      }
+      lostSoFar = 0;
+      for (let index = frames.length - 1; index >= 0; index -= 1) {
+        if (frames[index].offset > 0) continue;
+        shifts[index] = lostSoFar;
+        lostSoFar += frames[index].lost;
+      }
+
+      frames.forEach((frame, index) => {
+        const target = targets[index];
+        const afterMiddle = frame.offset > 0;
+        const origin = portrait
+          ? `50% ${afterMiddle ? '0%' : '100%'}`
+          : `${afterMiddle ? '0%' : '100%'} 50%`;
+        target.style.transformOrigin = origin;
+        target.style.scale = String(frame.scale);
+        target.style.translate = portrait ? `0 ${shifts[index]}px` : `${shifts[index]}px 0`;
+        target.style.opacity = String(1 - (1 - MIN_OPACITY) * frame.distance);
+      });
+    };
+
+    const requestUpdate = () => {
+      if (!frameRequest) frameRequest = requestAnimationFrame(update);
+    };
+    const remeasure = () => {
+      measure();
+      requestUpdate();
+    };
+
+    remeasure();
+    track.addEventListener('scroll', requestUpdate, { passive: true });
+    const resizeObserver = new ResizeObserver(remeasure);
+    resizeObserver.observe(track);
+    return () => {
+      track.removeEventListener('scroll', requestUpdate);
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frameRequest);
+    };
+  }, []);
 
   // A mouse wheel only produces vertical deltas, which would otherwise be
   // swallowed by a track that scrolls sideways. React's onWheel is passive, so
@@ -157,7 +259,7 @@ export default function HomeCarousel({ photos }) {
             </li>
           );
         })}
-        <li className={`${styles.frame} ${styles.endFrame}`}>
+        <li className={`${styles.frame} ${styles.endFrame}`} data-fixed-size="true">
           <Link href="/work" className={styles.endLink}>
             View galleries <span aria-hidden="true">&rarr;</span>
           </Link>

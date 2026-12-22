@@ -27,6 +27,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  position: relative;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -77,6 +78,7 @@
 }
 
 .endLink {
+  display: inline-block;
   font-style: italic;
   font-size: 1.25rem;
   white-space: nowrap;
@@ -96,77 +98,13 @@
 }
 
 /*
-  Focus: the frame nearest the centre is full size and the rest shrink away.
-
-  The animation runs on the image, driven by the <li>'s view timeline. The
-  <li> is what scroll-snap measures, and snap positions are computed from a
-  box's *transformed* geometry: animating the <li> itself moved the snap
-  points as neighbours shifted, so frames came to rest off-centre. The <li>
-  therefore never carries a transform.
-
-  View progress is symmetric around the middle of the scrollport, so a
-  frame is centred at exactly 50% whatever its width. Browsers without
-  scroll-driven animations skip this block and show uniform frames.
+  The focus shrink is applied by HomeCarousel.jsx to the content of each <li>,
+  never to the <li>: scroll-snap measures the transformed box, so a transform
+  there moves the snap stops.
 */
-@supports (animation-timeline: view()) {
-  .frame {
-    view-timeline: --frame inline;
-  }
-
-  .image {
-    animation: focus linear both;
-    animation-timeline: --frame;
-  }
-}
-
-/*
-  Shrinking around the centre would leave each neighbour a full frame-width
-  from the focused one, mostly off screen. So each frame also shifts toward the
-  centre by exactly the space its shrinking frees up: (1 - scale) / 2 of its
-  own size, which is 32.5% at scale 0.35. `translate` percentages are of the
-  frame's own box, so this holds for any width, and because scale and shift
-  are both linear in the same progress the near edge stays pinned: the gap to
-  the focused frame is the layout gap on both sides, and the focused frame
-  itself (scale 1, shift 0) sits exactly where scroll-snap centres it.
-*/
-@keyframes focus {
-  0% {
-    scale: 0.35;
-    translate: -32.5% 0;
-    opacity: 0.55;
-  }
-
-  50% {
-    scale: 1;
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  100% {
-    scale: 0.35;
-    translate: 32.5% 0;
-    opacity: 0.55;
-  }
-}
-
-@keyframes focusVertical {
-  0% {
-    scale: 0.35;
-    translate: 0 -32.5%;
-    opacity: 0.55;
-  }
-
-  50% {
-    scale: 1;
-    translate: 0 0;
-    opacity: 1;
-  }
-
-  100% {
-    scale: 0.35;
-    translate: 0 32.5%;
-    opacity: 0.55;
-  }
+.image,
+.endLink {
+  will-change: transform, opacity;
 }
 
 .arrow {
@@ -223,21 +161,5 @@
   .endFrame {
     margin-inline-end: 0;
     margin-block-end: calc(50dvh - var(--height) / 2);
-  }
-
-  @supports (animation-timeline: view()) {
-    .frame {
-      view-timeline: --frame block;
-    }
-
-    .image {
-      animation-name: focusVertical;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .image {
-    animation: none;
   }
 }
