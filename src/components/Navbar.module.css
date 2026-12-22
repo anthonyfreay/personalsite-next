@@ -6,14 +6,12 @@
   justify-content: space-between;
   padding: 10px 20px;
   /*
-    Frosted: photos scroll underneath this bar, so it carries the page colour
-    at 72% over a blur. The tint keeps the links readable over a bright photo,
-    and over the empty ground it is indistinguishable from the page. The
-    prefixed property is still needed for Safari.
+    Solid, because photos scroll underneath it: in portrait the strip passes
+    beneath the bar, and over a photo the links were hard to read and easy to
+    mis-tap. The page colour, so it is invisible against the empty ground.
+    (A frosted, translucent bar was tried and dropped.)
   */
-  background-color: rgb(245 245 245 / 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  background-color: var(--mainColorLight);
   color: var(--mainColorDark);
   position: absolute;
   top: 0;
