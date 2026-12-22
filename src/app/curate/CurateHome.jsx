@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { reconcilePicks } from '@/lib/galleries/reconcile-picks';
 import styles from './Curate.module.css';
 import homeStyles from './CurateHome.module.css';
 
@@ -35,10 +36,16 @@ const SLOT_HEIGHT = Math.max(...Object.values(PREVIEWS).map((p) => p.height * p.
 // Wait for the selection to settle before reloading the iframe.
 const PREVIEW_DELAY_MS = 400;
 
+const isSameOrder = (a, b) => a.length === b.length && a.every((src, i) => src === b[i]);
+
+// What to tell the user after their unsaved picks were reconciled.
+const reconcileNote = ({ moved, dropped }) =>
+  [moved && `${moved} moved`, dropped && `${dropped} removed`].filter(Boolean).join(', ');
+
 const previewUrl = (picks) =>
   `/curate/preview?picks=${encodeURIComponent(picks.join(','))}`;
 
-export default function CurateHome() {
+export default function CurateHome({ active }) {
   const [photos, setPhotos] = useState([]);
   const [picks, setPicks] = useState([]);
   const [baseline, setBaseline] = useState([]);
@@ -47,6 +54,13 @@ export default function CurateHome() {
   const [previewPicks, setPreviewPicks] = useState(null);
   const [reloads, setReloads] = useState(0);
   const dragFrom = useRef(null);
+  // The load below finishes after renders it did not see; it reads the latest
+  // selection from here.
+  const selection = useRef({ picks, baseline });
+  const discardEdits = useRef(false);
+  useEffect(() => {
+    selection.current = { picks, baseline };
+  }, [picks, baseline]);
 
   // The site navbar is sticky, so the toolbar starts below it; measured, as in
   // the Galleries tab, because a stale constant would tuck controls under it.
@@ -61,25 +75,39 @@ export default function CurateHome() {
     return () => observer.disconnect();
   }, []);
 
+  // Reloads on every return to this tab: the Galleries tab may have moved or
+  // removed photos in the meantime.
   useEffect(() => {
-    let active = true;
+    if (!active) return undefined;
+    let current = true;
     (async () => {
       try {
         const response = await fetch('/api/curate/home');
         const data = await response.json();
-        if (!active) return;
+        if (!current) return;
         if (!response.ok) throw new Error(data.error ?? 'Failed to load');
+        const edited = !isSameOrder(selection.current.picks, selection.current.baseline);
+        const kept =
+          edited && !discardEdits.current
+            ? reconcilePicks(
+                selection.current.picks,
+                new Set(data.photos.map((photo) => photo.src)),
+                data.moved
+              )
+            : null;
+        discardEdits.current = false;
+        const next = kept ? kept.picks : data.picks;
         setPhotos(data.photos);
-        setPicks(data.picks);
+        setPicks(next);
         setBaseline(data.picks);
-        setPreviewPicks(data.picks);
-        setStatus({ state: 'idle' });
+        setPreviewPicks(next);
+        setStatus({ state: 'idle', note: kept ? reconcileNote(kept) : '' });
       } catch (error) {
-        if (active) setStatus({ state: 'error', message: error.message });
+        if (current) setStatus({ state: 'error', message: error.message });
       }
     })();
-    return () => { active = false; };
-  }, [reloads]);
+    return () => { current = false; };
+  }, [active, reloads]);
 
   const bySrc = useMemo(() => new Map(photos.map((photo) => [photo.src, photo])), [photos]);
   const position = useMemo(() => new Map(picks.map((src, index) => [src, index + 1])), [picks]);
@@ -92,7 +120,7 @@ export default function CurateHome() {
     return [...groups];
   }, [photos]);
 
-  const dirty = picks.length !== baseline.length || picks.some((src, i) => src !== baseline[i]);
+  const dirty = !isSameOrder(picks, baseline);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -141,7 +169,7 @@ export default function CurateHome() {
   );
 
   const revert = useCallback(() => {
-    setStatus({ state: 'loading' });
+    discardEdits.current = true;
     setReloads((n) => n + 1);
   }, []);
 
@@ -183,7 +211,7 @@ export default function CurateHome() {
             type="button"
             className={styles.reset}
             onClick={revert}
-            disabled={!dirty || status.state === 'saving'}
+            disabled={!dirty || status.state === 'saving' || status.state === 'loading'}
           >
             Revert
           </button>
@@ -191,7 +219,9 @@ export default function CurateHome() {
             type="button"
             className={styles.save}
             onClick={save}
-            disabled={!dirty || picks.length === 0 || status.state === 'saving'}
+            disabled={
+              !dirty || picks.length === 0 || status.state === 'saving' || status.state === 'loading'
+            }
           >
             {status.state === 'saving' ? 'Saving…' : 'Save'}
           </button>
@@ -202,7 +232,7 @@ export default function CurateHome() {
           {status.state === 'loading' && 'Loading…'}
           {status.state === 'saved' && `Saved — ${status.message}`}
           {status.state === 'idle' &&
-            `${picks.length} selected${dirty ? ' — unsaved' : ''}${picks.length === 0 ? ' (save needs at least one)' : ''}`}
+            `${picks.length} selected${dirty ? ' — unsaved' : ''}${picks.length === 0 ? ' (save needs at least one)' : ''}${status.note ? `. Updated from Galleries: ${status.note}` : ''}`}
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 // Dev-only endpoint behind the Home tab of /curate.
 //
-// GET  -> { picks, photos }: the saved landing page list, and every photo in
-//         every gallery for the contact sheet
+// GET  -> { picks, photos, moved }: the saved landing page list, every photo
+//         in every gallery for the contact sheet, and the recorded moves
 // POST { picks } -> rewrite src/lib/galleries/home.js to exactly that order
 //
 // Refuses outside `next dev` for the same reason /api/curate does: writing
@@ -13,6 +13,7 @@ import { rejectForeignWrite } from '@/lib/galleries/dev-request';
 import {
   loadAllPhotos,
   loadHomePicks,
+  loadMovedImages,
   saveHomePicks,
 } from '@/lib/galleries/manifest-io';
 
@@ -28,6 +29,7 @@ export async function GET() {
   return NextResponse.json({
     picks: await loadHomePicks(),
     photos: await loadAllPhotos(),
+    moved: await loadMovedImages(),
   });
 }
 

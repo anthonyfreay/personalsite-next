@@ -45,7 +45,7 @@ export default function CurateTabs({ galleries }) {
       </div>
       {homeOpened && (
         <div hidden={tab !== 'home'}>
-          <CurateHome />
+          <CurateHome active={tab === 'home'} />
         </div>
       )}
     </>

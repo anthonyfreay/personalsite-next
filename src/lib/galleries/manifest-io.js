@@ -119,6 +119,11 @@ export async function loadHomePicks() {
   return (await readHome()).picks;
 }
 
+/** Every move recorded so far, oldest first, as [{ from, to }]. */
+export async function loadMovedImages() {
+  return JSON.parse(await readFile(MOVED_FILE, 'utf8'));
+}
+
 /** Every photo in every gallery, tagged with its gallery: the contact sheet. */
 export async function loadAllPhotos() {
   const photos = [];
