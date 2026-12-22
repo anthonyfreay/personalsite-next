@@ -18,8 +18,8 @@ const BASE_SHORT_EDGE = 450;
 const HD_LONG_EDGE = 1620;
 const HD_SHORT_EDGE = 1080;
 
-const FRAME_HEIGHT_VH = 76;
-const FRAME_MAX_WIDTH_VW = 80;
+const FRAME_HEIGHT_VH = 70;
+const FRAME_MAX_WIDTH_VW = 70;
 
 const describeFrame = (photo) => {
   const width = photo.width ?? DEFAULT_WIDTH;
@@ -85,11 +85,25 @@ export default function HomeCarousel({ photos }) {
   // A mouse wheel only produces vertical deltas, which would otherwise be
   // swallowed by a track that scrolls sideways. React's onWheel is passive, so
   // this needs a native listener to be allowed to preventDefault.
+  //
+  // The decision is made once per gesture, from its first event. A trackpad
+  // swipe is a stream of events, and its momentum tail and a reversal often
+  // carry a larger vertical than horizontal delta; deciding per event meant
+  // the script took over halfway through a native swipe and fought the
+  // browser's own scrolling and snapping, which showed as a jump back.
   useEffect(() => {
     const track = trackRef.current;
+    const GESTURE_GAP_MS = 200;
+    let lastWheelAt = 0;
+    let remapGesture = false;
     const onWheel = (event) => {
-      if (isPortraitViewport()) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const startsGesture = event.timeStamp - lastWheelAt > GESTURE_GAP_MS;
+      lastWheelAt = event.timeStamp;
+      if (startsGesture) {
+        remapGesture =
+          !isPortraitViewport() && Math.abs(event.deltaY) > Math.abs(event.deltaX);
+      }
+      if (!remapGesture) return;
       event.preventDefault();
       track.scrollBy({ left: event.deltaY });
     };
