@@ -44,7 +44,7 @@ function Live() {
     breadcrumbJsonLd([
       { name: 'Home', path: '/' },
       { name: 'Work', path: '/work' },
-      { name: 'Live', path: '/live' },
+      { name: 'Live Music', path: '/live' },
     ]),
   ]);
 

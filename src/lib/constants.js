@@ -19,7 +19,7 @@ export const GA_MEASUREMENT_ID = 'G-5RYLFVDX71';
 export const ROUTES = [
   { path: '/', label: 'Home' },
   { path: '/work', label: 'Work' },
-  { path: '/live', label: 'Live' },
+  { path: '/live', label: 'Live Music' },
   { path: '/events', label: 'Events' },
   { path: '/people', label: 'People' },
   { path: '/sports', label: 'Sports' },
