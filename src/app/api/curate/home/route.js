@@ -26,11 +26,17 @@ const badRequest = (message) => NextResponse.json({ error: message }, { status: 
 
 export async function GET() {
   if (!DEV) return notFound();
-  return NextResponse.json({
-    picks: await loadHomePicks(),
-    photos: await loadAllPhotos(),
-    moved: await loadMovedImages(),
-  });
+  // A file that will not parse should name itself in the UI, not surface as the
+  // client failing to read an HTML error page.
+  try {
+    return NextResponse.json({
+      picks: await loadHomePicks(),
+      photos: await loadAllPhotos(),
+      moved: await loadMovedImages(),
+    });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 }
 
 export async function POST(request) {
