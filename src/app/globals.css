@@ -5,7 +5,7 @@
   Those still emitted core utilities under v4, but only part of the default
   theme came through: numeric spacing (gap-6, mt-4, px-5), font-weight, and
   every class defined in tailwind.config.js silently emitted no CSS at all,
-  because v4 does not auto-load that file. See FOLLOW-UPS.md item 1.
+  because v4 does not auto-load that file.
 
   Theme values live in @theme below; tailwind.config.js is gone.
 */
