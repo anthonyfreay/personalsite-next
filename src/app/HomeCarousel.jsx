@@ -274,17 +274,24 @@ export default function HomeCarousel({ photos }) {
     return () => track.removeEventListener('wheel', onWheel);
   }, []);
 
-  const onKeyDown = (event) => {
-    // Modified arrows belong to the browser (Back and Forward, for one).
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      step(1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      step(-1);
-    }
-  };
+  // On the window, not the strip, so the arrows work without focusing it first
+  // and keep working after an on-screen arrow has taken the focus.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      // Modified arrows belong to the browser (Back and Forward, for one).
+      if (event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        step(1);
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        step(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [step]);
 
   return (
     <>
@@ -318,7 +325,6 @@ export default function HomeCarousel({ photos }) {
           tabIndex={0}
           aria-label="Selected photographs"
           data-carousel
-          onKeyDown={onKeyDown}
           style={{
             '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
             '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
