@@ -128,6 +128,10 @@ GitHub Issues on `anthonyfreay/personalsite-next`, via the `gh` CLI. See `docs/a
 
 The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
+### After a merge
+
+When the user says a PR is merged, follow `docs/agents/post-merge.md`: clear the closed issues' workflow labels, return to an up-to-date `main` and delete the branch.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
