@@ -2,7 +2,7 @@
 
 Portfolio site for [anthonyfreay.com](https://www.anthonyfreay.com), built with the Next.js App Router.
 
-The site showcases photography work across multiple galleries (live, black & white, people, places, cars, events), plus a contact page with Formspree integration.
+The site showcases photography work across multiple galleries (live music, black & white, people, places, cars, events, sports), plus a contact page with Formspree integration.
 
 ## Stack
 
@@ -18,32 +18,37 @@ The site showcases photography work across multiple galleries (live, black & whi
 ## Project Structure
 
 - `src/app` - route pages, route-level metadata, and client route components
-- `src/components` - shared UI components (`Navbar`, `Footer`, galleries, contact form)
-- `src/lib/constants.js` - site-level metadata/constants
+- `src/components` - shared UI components (`Navbar`, `SiteRule`, galleries, contact form)
+- `src/lib/constants.js` - site-level metadata/constants, nav routes, link-preview titles
+- `src/lib/galleries` - one photo manifest per gallery, plus `home.js` (the landing-page picks)
 - `public` - static assets (gallery images, covers, favicon, resume, sitemap)
-- `scripts/generate-sitemap.js` - builds `public/sitemap.xml` with image entries
+- `scripts/add-photos.mjs` - photo pipeline (see Adding photos)
+- `scripts/generate-sitemap.mjs` - builds `public/sitemap.xml` with image entries
+- `tests/` - Node built-in tests for the curate writers and carousel geometry
 
 ## Route Map
 
-- `/` - hero slideshow landing page
-- `/work` - category index page
-- `/live` - live music gallery
+- `/` - photo carousel (horizontal on landscape screens, vertical on portrait), linking to `/work`
+- `/work` - gallery index
+- `/live` - live music gallery (nav label: Live Music)
 - `/bw` - black & white gallery
 - `/people` - portrait gallery
 - `/places` - travel/street gallery (masonry)
 - `/cars` - automotive gallery (masonry)
 - `/events` - event gallery (masonry)
+- `/sports` - sports gallery (masonry)
 - `/contact` - bio + contact form
 
 Additional redirect:
 
 - `/resume` -> `/resume_anthony_freay.pdf` (see `next.config.js`)
+- `/curate` is dev-only (`npm run dev`); see below
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+ (needed by `npm test`)
 - npm
 
 ### Install
@@ -65,6 +70,8 @@ Open `http://localhost:3000`.
 - `npm run dev` - start local dev server
 - `npm run build` - production build, then generate sitemap
 - `npm run start` - start built app
+- `npm test` - run the tests in `tests/`
+- `npm run add-photos` - add or update gallery photos
 - `npm run lint` - run ESLint
 - `npm run generate-sitemap` - manually generate `public/sitemap.xml`
 
@@ -96,6 +103,14 @@ npm run add-photos -- --check                       # manifests match disk?
 
 **See [PHOTO-WORKFLOW.md](PHOTO-WORKFLOW.md)** for the full procedure — adding,
 updating, re-exporting a whole gallery, removing, and what the script produces.
+
+## Curating (dev only)
+
+`npm run dev`, then open `/curate` to reorder photos within a gallery, move
+them between galleries, and choose the landing-page carousel photos in the
+**Home** tab (contact sheet, landscape/portrait preview, saves
+`src/lib/galleries/home.js`). It writes source files, so it only works under
+`next dev` from localhost.
 
 ## Content Maintenance Notes
 

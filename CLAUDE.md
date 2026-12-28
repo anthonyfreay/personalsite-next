@@ -19,20 +19,24 @@ Next.js 16 App Router site, all JS/JSX (no TypeScript). Path alias `@/*` maps to
 
 ### Server page + client gallery split
 
-Most gallery routes follow one of two patterns:
+Gallery routes follow one of two patterns. Both read their photos from the manifests in `src/lib/galleries/` (see below), never from an inline array.
 
-1. **Server page only** (`src/app/bw/page.jsx`, `people`, `live`): the `page.jsx` itself defines `metadata`, JSON-LD structured data, and the `imageData` array, and renders `<ImageGallery images={imageData} />` directly (client component, but page stays server-rendered around it).
-2. **Server page + separate Client component** (`src/app/cars/page.jsx` + `CarsClient.jsx`, same for `events`, `places`): `page.jsx` holds `metadata`/JSON-LD (needs server-side export), and delegates image arrays + the masonry gallery render to a `'use client'` file. This split exists because `MasonryImageGallery` is a `'use client'` component (it owns lightbox state) and can't co-locate cleanly with server `metadata` exports in one file — use this pattern when a route needs `MasonryImageGallery`.
+1. **Server page only** (`bw`, `live`, `people`): `page.jsx` defines `metadata` and JSON-LD, builds `imageData = withHd(<manifest>)` and renders `<ImageGallery images={imageData} />` (a client component inside a server-rendered page).
+2. **Server page + Client component** (`cars`, `events`, `places`, `sports`: `page.jsx` + `<Category>Client.jsx`): `page.jsx` holds `metadata`/JSON-LD, and the `'use client'` file renders `MasonryImageGallery`. The split exists because `MasonryImageGallery` owns lightbox state and can't share a file with server `metadata` exports.
+
+`src/lib/galleries/layout.js` is the single source of truth for which component and options each route uses; `/curate` reads it so its preview matches the real page. Change a route's layout there, not in the page.
 
 Two gallery components in `src/components`:
-- `ImageGallery.jsx` - flex-wrap grid, used for simpler galleries (bw, live, people).
-- `MasonryImageGallery.jsx` - takes separate `horizontalImages`/`verticalImages` arrays and interleaves them proportionally into a masonry layout, used for cars/events/places. The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
+- `ImageGallery.jsx` - flex-wrap grid (bw, live, people).
+- `MasonryImageGallery.jsx` - takes separate `horizontalImages`/`verticalImages` arrays and interleaves them proportionally (cars, events, places, sports). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
 
 Both open images in a shared `yet-another-react-lightbox` instance on click.
 
 ### Image data convention
 
-Every image entry is `{ alt, src }`; an `hdSrc` is always derived by suffixing the filename with `-hd` before the extension (`replace(/(\.\w+)$/, '-hd$1')`), either inline in the page or via a `.map()`. The low-res `src` renders in the grid; `hdSrc` is swapped in for the lightbox. When adding gallery images, both a normal and an `-hd` variant must exist in `public/<category>/`.
+A manifest entry is `{ alt, src, color }`, plus `width`/`height` of the `-hd` file when they differ from the 1080x1620 portrait default, and an optional `caption`. `color` is the dominant colour used as the tile placeholder. `hdSrc` is never stored: `withHd()` (`src/lib/galleries/index.js`) derives it by suffixing the filename with `-hd` before the extension. The 675px base `src` renders in the grid and `hdSrc` is swapped in for the lightbox. Both files must exist in `public/<category>/`; `add-photos` guarantees that.
+
+All photos are 3:2 (`add-photos` rejects anything else), which is why every layout can assume a row holds either two portraits or one landscape.
 
 ### Adding or changing photos
 
@@ -43,17 +47,15 @@ entries. It derives both sizes from one full-resolution export, computes the
 verifies manifests and disk agree both ways. Full procedure in
 [PHOTO-WORKFLOW.md](PHOTO-WORKFLOW.md).
 
-### Keeping image lists in sync
+### Gallery manifests
 
-Image arrays are duplicated in two places and must be kept in sync manually when adding/removing photos:
-1. The route's `page.jsx` or `<Category>Client.jsx` under `src/app/**` (drives the actual UI).
-2. `scripts/generate-sitemap.js`'s `galleryImages` map (drives image sitemap `<image:image>` entries; uses the non-`-hd` filename and a `title` per image).
+Each gallery's photos live once, in `src/lib/galleries/<gallery>.js` (one entry per line, no comments inside the array, because `manifest-io.js` rewrites the file line by line). That one list feeds the page, the JSON-LD and the image sitemap (`scripts/generate-sitemap.mjs` imports `galleriesByRoute`), so there is nothing to sync by hand. `moved-images.json` records photos moved between galleries so old URLs redirect.
 
 `next.config.js` sets `images.unoptimized: true` — Next/Image does no server-side optimization, so images must already be sized/compressed appropriately in `public/`.
 
 This has been flipped once and reverted, so it is worth stating why. Enabling
 the optimizer gives the galleries real srcsets and makes the `sizes` attributes
-meaningful, but 232 photos over ten `deviceSizes` and two `formats` generates
+meaningful, but 272 photos over ten `deviceSizes` and two `formats` generates
 thousands of Vercel image transformations — enough to exhaust the quota and
 return `402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for every uncached
 `/_next/image` in production. It is a billing decision, not just a config one.
@@ -64,9 +66,29 @@ and only the lightbox uses `hdSrc`** — pointing a tile at `-hd` ships the full
 attributes on the galleries are inert while this is off; they are kept so the
 optimizer path still works if it is ever paid for.
 
+### Landing page carousel (`/`)
+
+`src/app/HomeCarousel.jsx` is a native scroll-snap carousel of gallery photos: horizontal on landscape viewports, vertical on portrait (a CSS `(orientation: portrait)` query). The photos are an ordered list of `src` strings in `src/lib/galleries/home.js` (first entry is the opening frame); `resolveHomePhotos()` looks each up in its gallery and throws if one is no longer registered. The last frame links to `/work`.
+
+Foot-guns, all learned the hard way:
+
+- **Never put a transform on the snapping `<li>`.** Scroll-snap stops are computed from transformed geometry, so the centre frame stops landing in the centre. Transforms go on the inner `span.photo`.
+- **The focus effect (shrink, fade, pack neighbours) is baked into keyframes and driven by a `ScrollTimeline`** (`focus-effect.js` holds the geometry as pure functions). A scroll-event handler jittered on iOS Safari because iOS scrolls off the main thread; that handler remains only as a fallback.
+- **Reduce Motion skips the effect entirely.** If the carousel looks flat on a phone, check that setting first.
+- Neighbours are hidden until `data-ready` is set, otherwise the server renders every frame full size and they visibly shrink after hydration.
+- The home navbar is a separate variant (`isHomePath()` in `constants.js`, which also covers `/curate/preview`).
+
+### Curate (dev only)
+
+`/curate` (`npm run dev`) reorders and moves photos between galleries and, in its **Home** tab, picks the landing-page photos on a contact sheet with a landscape/portrait preview. Its API routes (`src/app/api/curate/**`) write source files, so they refuse outside `next dev` and refuse non-loopback hosts (`dev-request.js`). `/curate/preview` is the dev-only iframe target for the Home preview and 404s in production. Gallery moves rename files and rewrite `home.js` so picks stay valid.
+
+`next.config.js` lists the dev machine's LAN IP in `allowedDevOrigins` so a phone can load the dev server; Next 16 otherwise blocks `/_next/*` from other hosts and the page renders but never hydrates. Update the IP if the log prints "Blocked cross-origin request".
+
 ### Site metadata
 
-Global `<head>` metadata, Vercel Analytics/Speed Insights, and Google Analytics are wired in `src/app/layout.jsx`. Shared constants (site name/title/description/URL, nav `ROUTES`, GA id) live in `src/lib/constants.js` — `Navbar` and route metadata should source from here rather than hardcoding. Each gallery `page.jsx` additionally defines its own `metadata` (title/description/OG/Twitter) and an inline JSON-LD `ImageGallery`/`Photograph` schema block.
+Global `<head>` metadata, Vercel Analytics/Speed Insights, and Google Analytics are wired in `src/app/layout.jsx`. Shared constants (site name/title/description/URL, nav `ROUTES`, GA id) live in `src/lib/constants.js` — `Navbar` and route metadata should source from here rather than hardcoding. Each gallery `page.jsx` additionally defines its own `metadata` (title/description/OG/Twitter) and builds its JSON-LD from the helpers in `src/lib/structured-data.js`.
+
+Link-preview (`openGraph`/`twitter`) titles go through `shareTitle()`, which joins with the full-width bar U+FF5C, not an ASCII `|`: Messages trims the site name next to a normal pipe. Tab titles keep the plain pipe. Preview cards are in `public/covers/` (1200x630; `/contact` is a 1200x1200 square).
 
 ### Contact form
 
@@ -86,12 +108,15 @@ Two rules that are easy to get wrong here:
 
 - **Theme values live in `@theme` in `src/app/globals.css`.** There is no `tailwind.config.js` — v4 does not auto-load one, and the old config sat dead for a long time with every class it defined (`bg-brand-light`, `text-accent-1`, …) emitting no CSS.
 - **Any global CSS must go inside `@layer base`.** v4 emits utilities into `@layer utilities`, and an *unlayered* rule beats a layered one regardless of specificity. An unlayered `* { margin: 0 }` silently overrides every margin utility on the site. `globals.css` already wraps its resets accordingly.
+- **`line-height: normal` on `<html>` is deliberate.** Tailwind v4's preflight sets 1.5, which grew the navbar 65px to 73px and shifted every page down. It was reverted as a redesign, not a migration; delete the line only as a considered typography change.
 
 - **Gallery wrappers use `w-full`, not `max-w-full mx-auto`.** `mx-auto` on a flex child sets auto cross-axis margins, which suppresses `align-items: stretch` — the wrapper then shrink-to-fits and the gallery's width ends up driven by image intrinsic widths instead of the viewport. Centering belongs on the grid itself (`max-width` + `margin: 0 auto`).
 
 Most layout is done in CSS Modules rather than utilities; when in doubt, follow the surrounding component.
 
 When changing gallery layout, check at several viewport widths (2560 / 2000 / 1440 / 900 / 412). Several bugs here only appear above ~1800px, where `max-width` caps start to bind.
+
+Measuring performance: dev-mode Lighthouse numbers are unusable (JS payload is ~7x production), so build and `next start` first. Run-to-run LCP varies by over a second on this site, so compare medians of four or more runs on the same machine; two runs once showed a regression that was noise.
 
 ## Agent skills
 
