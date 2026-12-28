@@ -32,4 +32,8 @@ export const picks = [
   '/live/DSC02184-live.webp',
   '/live/RX704864-live.webp',
   '/places/A7407256-places.webp',
+  '/bw/A7406696-bw.webp',
+  '/sports/A7404155-sports.webp',
+  '/sports/DSC02801-sports.webp',
+  '/sports/DSC09815-sports.webp',
 ];
