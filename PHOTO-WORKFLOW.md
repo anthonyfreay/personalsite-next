@@ -13,7 +13,7 @@ npm run add-photos -- --check                         # verify manifests match d
 npm run add-photos -- <gallery> <folder> --dry-run    # preview, write nothing
 ```
 
-Galleries: `bw` · `live` · `people` · `cars` · `places` · `events` · `sports`
+Galleries are listed in `src/lib/galleries/registry.js`; see [Galleries](#galleries-add-unlist-remove) to change them.
 
 ---
 
@@ -228,7 +228,7 @@ npm run add-photos -- --cover live ~/Desktop/live-cover.jpg
 | `covers/<name>_cover.webp` | 900×900 | the `/work` tile (renders 400 CSS px square, so 800 on retina) |
 | `covers/<name>_og.jpg` | 1200×630 | the social card — Open Graph and Twitter |
 
-Names: the six galleries, plus `home` and `contact`.
+Names: any gallery in the registry, plus `home` and `contact`.
 
 Both crop with attention focus rather than centre, so the subject survives the
 crop instead of whatever happened to be in the middle.
@@ -236,18 +236,8 @@ crop instead of whatever happened to be in the middle.
 The card is **JPEG on purpose**. Several social scrapers still handle WebP
 poorly, and a card that fails to render is worse than a slightly larger file.
 
-After generating, point the route at it:
-
-```js
-// src/app/<route>/page.jsx
-openGraph: {
-  images: [{ url: 'https://www.anthonyfreay.com/covers/live_og.jpg', width: 1200, height: 630 }],
-},
-twitter: { images: ['https://www.anthonyfreay.com/covers/live_og.jpg'] },
-```
-
-and, for a gallery, update its tile in `src/app/work/WorkClient.jsx` to
-`covers/<name>_cover.webp`.
+After generating, point a gallery at it in its registry entry: `ogImage` for
+the card, `cover.image` for the `/work` tile (which may also be a gallery photo).
 
 ### Why this matters
 
@@ -260,6 +250,38 @@ and points at a gallery photo.
 
 The same files feed the `/work` tiles, where a 450px source is upscaled 1.78×
 on a retina display — the same softness the galleries had before `-hd`.
+
+## Galleries: add, unlist, remove
+
+`src/lib/galleries/registry.js` is the one list. The menus, `/work`, the 404
+page, the sitemap, `/curate` and `add-photos` follow it, in its order.
+
+**Add**
+
+1. Add an entry to the registry. Set `layout` by hand: `grid` for all
+   portrait, `masonry` if it mixes in landscape. Start with `listed: false`.
+2. Create `src/lib/galleries/<slug>.js` containing `export const images = [`
+   and `];` on two lines.
+3. In `src/lib/galleries/index.js`, import it and add it to `manifests`.
+4. `npm run add-photos -- <slug> <folder>`, then `--cover <slug> <file>`.
+5. Point `cover.image` and `ogImage` at the covers, set `listed: true`, and
+   run `npm test`.
+
+**Unlist**: set `listed: false`. The page keeps its address and asks search
+engines not to index it. It is **not private**: anyone with the link can see
+it. Its photos still work in `/curate` and as home page picks.
+
+**Remove or rename**: old addresses are your call each time, and nothing
+redirects them for you.
+
+1. Move the photos worth keeping with `/curate` (this records redirects).
+2. Delete the registry entry, the manifest, its lines in `index.js`,
+   `public/<slug>/` and its covers.
+3. In `next.config.js`, redirect `/<slug>` and any remaining image addresses.
+4. Check `moved-images.json` and the legacy redirects for destinations inside
+   `/<slug>/`, then run `npm test` and `add-photos -- --check`.
+
+---
 
 ## The home page hero is separate
 

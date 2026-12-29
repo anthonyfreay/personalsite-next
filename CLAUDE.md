@@ -11,18 +11,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lint` - run ESLint (flat config, `eslint-config-next/core-web-vitals`)
 - `npm run generate-sitemap` - regenerate `public/sitemap.xml` without a full build
 
-Tests cover the curate writers and the carousel's focus geometry; there are no component or browser tests. `tests/` is excluded from Vercel uploads.
+Tests cover the curate writers, the gallery registry and the carousel's focus geometry; there are no component or browser tests. `tests/` is excluded from Vercel uploads.
 
 ## Architecture
 
 Next.js 16 App Router site, all JS/JSX (no TypeScript). Path alias `@/*` maps to `src/*` (see `jsconfig.json`).
 
-### Server page + client gallery split
+### One registry, one gallery page
 
-Gallery routes follow one of two patterns. Both read their photos from the manifests in `src/lib/galleries/` (see below), never from an inline array.
+`src/lib/galleries/registry.js` is the only list of galleries: names, page text, layout, covers and whether each is `listed`. Its order is the order of the menus, `/work`, the 404 page, the sitemap and `/curate`. `src/app/[gallery]/page.jsx` builds every gallery from it, with `dynamicParams = false`, so there are no per-gallery page folders.
 
-1. **Server page only** (`bw`, `live`, `people`): `page.jsx` defines `metadata` and JSON-LD, builds `imageData = withHd(<manifest>)` and renders `<ImageGallery images={imageData} />` (a client component inside a server-rendered page).
-2. **Server page + Client component** (`cars`, `events`, `places`, `sports`: `page.jsx` + `<Category>Client.jsx`): `page.jsx` holds `metadata`/JSON-LD, and the `'use client'` file renders `MasonryImageGallery`. The split exists because `MasonryImageGallery` owns lightbox state and can't share a file with server `metadata` exports.
+An unlisted gallery is still built and served, carries `noindex`, and is left out of the menus, `/work`, the 404 page and the sitemap. Look a gallery up with `findGallery()`, not through `ROUTES`, which holds listed galleries only. Adding, unlisting and removing are covered in [PHOTO-WORKFLOW.md](PHOTO-WORKFLOW.md).
 
 `src/lib/galleries/layout.js` is the single source of truth for which component and options each route uses; `/curate` reads it so its preview matches the real page. Change a route's layout there, not in the page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
 
@@ -86,7 +85,7 @@ Foot-guns, all learned the hard way:
 
 ### Site metadata
 
-Global `<head>` metadata, Vercel Analytics/Speed Insights, and Google Analytics are wired in `src/app/layout.jsx`. Shared constants (site name/title/description/URL, nav `ROUTES`, GA id) live in `src/lib/constants.js` — `Navbar` and route metadata should source from here rather than hardcoding. Each gallery `page.jsx` additionally defines its own `metadata` (title/description/OG/Twitter) and builds its JSON-LD from the helpers in `src/lib/structured-data.js`.
+Global `<head>` metadata, Vercel Analytics/Speed Insights, and Google Analytics are wired in `src/app/layout.jsx`. Shared constants (site name/title/description/URL, nav `ROUTES`, GA id) live in `src/lib/constants.js` — `Navbar` and route metadata should source from here rather than hardcoding. Gallery pages get theirs from `galleryMetadata()` (`src/lib/galleries/metadata.js`) and build JSON-LD from the helpers in `src/lib/structured-data.js`.
 
 Link-preview (`openGraph`/`twitter`) titles go through `shareTitle()`, which joins with the full-width bar U+FF5C, not an ASCII `|`: Messages trims the site name next to a normal pipe. Tab titles keep the plain pipe. Preview cards are in `public/covers/` (1200x630; `/contact` is a 1200x1200 square).
 
