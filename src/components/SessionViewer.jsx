@@ -19,5 +19,5 @@ export default function SessionViewer({ images, parent }) {
 
   if (!open) return null;
 
-  return <PhotoLightbox images={images} index={0} onClose={close} captioned counter />;
+  return <PhotoLightbox images={images} index={0} onClose={close} counter />;
 }

@@ -55,11 +55,10 @@ export default function SessionCards({ path, sessions }) {
 
       {active && (
         <PhotoLightbox
-          images={active.photos.map((image) => ({ ...image, caption: active.label }))}
+          images={active.photos}
           index={0}
           // Opening pushed an entry, so closing steps back off it.
           onClose={() => window.history.back()}
-          captioned
           counter
         />
       )}

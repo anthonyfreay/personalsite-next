@@ -2,9 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 import Lightbox from 'yet-another-react-lightbox';
-import Counter from 'yet-another-react-lightbox/plugins/counter';
 import 'yet-another-react-lightbox/styles.css';
-import 'yet-another-react-lightbox/plugins/counter.css';
 import styles from './PhotoLightbox.module.css';
 
 /**
@@ -12,7 +10,7 @@ import styles from './PhotoLightbox.module.css';
  *
  * @param images     manifest entries, already run through withHd()
  * @param captioned  print each image's `caption`, or failing that its alt, on the photo
- * @param counter    show "3 / 8"
+ * @param counter    print "3 / 8" there instead
  */
 export default function PhotoLightbox({
   images,
@@ -22,7 +20,15 @@ export default function PhotoLightbox({
   counter = false,
 }) {
   // Memoised: this maps a full gallery and would otherwise run on every render.
-  const slides = useMemo(() => images.map((image) => ({ ...image, src: image.hdSrc })), [images]);
+  const slides = useMemo(
+    () =>
+      images.map((image, position) => ({
+        ...image,
+        src: image.hdSrc,
+        ...(counter && { caption: `${position + 1} / ${images.length}` }),
+      })),
+    [images, counter]
+  );
 
   /*
     It replaces the default image slide because the caption has to sit inside
@@ -57,9 +63,8 @@ export default function PhotoLightbox({
       controller={{ closeOnBackdropClick: true }}
       close={onClose}
       className={styles.lightbox}
-      animation={{ swipe: 0 }}
-      plugins={counter ? [Counter] : []}
-      render={captioned ? { slide: renderSlide } : undefined}
+      animation={{ swipe: 300 }}
+      render={captioned || counter ? { slide: renderSlide } : undefined}
     />
   );
 }
