@@ -5,7 +5,7 @@ import { galleries } from './registry.js';
  *
  * Two consumers have to agree on this and previously did not:
  *
- *   1. The route's own `page.jsx` / `<Category>Client.jsx`, which renders the
+ *   1. The shared gallery page, `app/[gallery]/page.jsx`, which renders the
  *      real gallery.
  *   2. `/curate`, whose whole value is being a faithful preview. It used to
  *      carry a private copy of the component mapping and knew nothing about

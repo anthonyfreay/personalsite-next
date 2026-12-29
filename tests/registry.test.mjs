@@ -78,3 +78,19 @@ test('curate accepts every gallery, listed or not', async () => {
   const { GALLERIES } = await import('../src/lib/galleries/manifest-io.js');
   assert.deepEqual(GALLERIES, slugs);
 });
+
+test('a gallery page is titled and canonical at its own address', async () => {
+  const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
+  const metadata = galleryMetadata(findGallery('bw'));
+  assert.equal(metadata.title, 'Black & White | Anthony Freay');
+  assert.equal(metadata.alternates.canonical, 'https://www.anthonyfreay.com/bw');
+  assert.equal(metadata.openGraph.title, 'Anthony Freay \uff5c Black & White');
+  assert.equal(metadata.openGraph.images[0].url, 'https://www.anthonyfreay.com/covers/bw_og.jpg');
+  assert.equal(metadata.robots, undefined);
+});
+
+test('an unlisted gallery asks search engines not to index it', async () => {
+  const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
+  const metadata = galleryMetadata({ ...findGallery('bw'), listed: false });
+  assert.deepEqual(metadata.robots, { index: false });
+});
