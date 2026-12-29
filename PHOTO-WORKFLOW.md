@@ -292,6 +292,33 @@ the link with `?v=2` on the end to see the new one.
 
 ---
 
+## Engagement sessions
+
+`/engagement` is split by couple. The couples are the `sessions` of its entry in
+`registry.js`, newest first, which is the card order.
+
+**Add photos** to one couple at a time, from a folder of exports:
+
+```bash
+npm run add-photos -- engagement ~/exports --session alison-and-ned
+```
+
+Name exports `<camera-stem>-engagement`. A name ending in `-hd` is refused,
+because that marks the large copy the script writes.
+
+**Arrange** in `/curate`: pick `/engagement`, then the couple. Number 1 is the
+card photo. **Send to** moves a photo to another couple or another gallery.
+Cutting a photo leaves its two files in `public/engagement/`; delete them, or
+`--check` fails.
+
+**Add a couple:** add `{ slug, label }` to `sessions`, then add their photos.
+For a link preview, make a card (three photos of theirs, see
+[above](#link-preview-cards-and-work-tiles), saved as
+`covers/engagement-<slug>_og.jpg`) and set `ogImage` on the session. Without
+one the couple's page uses the gallery's card.
+
+---
+
 ## Galleries: add, unlist, remove
 
 `src/lib/galleries/registry.js` is the one list. The menus, `/work`, the 404

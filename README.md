@@ -2,7 +2,7 @@
 
 Portfolio site for [anthonyfreay.com](https://www.anthonyfreay.com), built with the Next.js App Router.
 
-The site showcases photography work across multiple galleries (live music, black & white, portraits, places, cars, events, sports), plus a contact page with Formspree integration.
+The site showcases photography work across multiple galleries (live music, engagement, black & white, portraits, places, cars, events, sports), plus a contact page with Formspree integration.
 
 ## Stack
 
@@ -17,14 +17,14 @@ The site showcases photography work across multiple galleries (live music, black
 
 ## Project Structure
 
-- `src/app` - route pages and metadata; `[gallery]` builds every gallery
+- `src/app` - route pages and metadata; `[gallery]` builds every gallery, `[gallery]/[session]` each couple's page
 - `src/components` - shared UI components (`Navbar`, `SiteRule`, galleries, contact form)
 - `src/lib/constants.js` - site-level metadata/constants, nav routes, link-preview titles
 - `src/lib/galleries` - `registry.js` (the list of galleries), one photo manifest per gallery, and `home.js` (the landing-page picks)
 - `public` - static assets (gallery images, covers, favicon, resume, sitemap)
 - `scripts/add-photos.mjs` - photo pipeline (see Adding photos)
 - `scripts/generate-sitemap.mjs` - builds `public/sitemap.xml` with image entries
-- `tests/` - Node built-in tests for the curate writers and carousel geometry
+- `tests/` - Node built-in tests for the curate writers, gallery registry, sessions, sitemap and carousel geometry
 
 ## Route Map
 
@@ -33,6 +33,7 @@ The site showcases photography work across multiple galleries (live music, black
 - `/live` - live music gallery (nav label: Live Music)
 - `/bw` - black & white gallery
 - `/portraits` - portrait gallery
+- `/engagement` - one card per couple; `/engagement/<couple>` is that session
 - `/places` - travel/street gallery (masonry)
 - `/cars` - automotive gallery (masonry)
 - `/events` - event gallery (masonry)

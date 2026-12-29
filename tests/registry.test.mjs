@@ -24,7 +24,10 @@ test('no slug is repeated or shadows another route', () => {
 });
 
 test('every gallery has its manifest, photo folder and cover files', () => {
-  for (const { slug, cover, ogImage } of galleries) {
+  for (const { slug, cover, ogImage, sessions = [] } of galleries) {
+    for (const session of sessions) {
+      if (session.ogImage) assert.ok(exists(`public${session.ogImage}`), `${session.slug} link preview`);
+    }
     assert.ok(exists(`src/lib/galleries/${slug}.js`), `${slug} manifest`);
     // git does not keep an empty folder, so only a gallery with photos has one.
     if (galleriesByRoute[`/${slug}`]?.length) assert.ok(exists(`public/${slug}`), `${slug} folder`);

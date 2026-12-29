@@ -36,16 +36,15 @@ export const galleries = [
     jsonLdName: 'Engagement Photography by Anthony Freay',
     layout: 'grid',
     captionOnHover: false,
-    listed: false,
-    // Borrowed from Portraits until the gallery has its own.
-    cover: { image: '/covers/portraits_cover.jpg', alt: 'Engagement photography' },
-    ogImage: '/covers/portraits_og.jpg',
+    listed: true,
+    cover: { image: '/engagement/A7400789-engagement.webp', alt: 'Engagement photography' },
+    ogImage: '/covers/engagement_og.jpg',
     // Card order, newest first.
     sessions: [
-      { slug: 'brendan-and-theresa', label: 'Brendan & Theresa' },
-      { slug: 'alison-and-ned', label: 'Alison & Ned' },
-      { slug: 'ike-and-morgan', label: 'Ike & Morgan' },
-      { slug: 'natalie-and-michael', label: 'Natalie & Michael' },
+      { slug: 'brendan-and-theresa', label: 'Brendan & Theresa', ogImage: '/covers/engagement-brendan-and-theresa_og.jpg' },
+      { slug: 'alison-and-ned', label: 'Alison & Ned', ogImage: '/covers/engagement-alison-and-ned_og.jpg' },
+      { slug: 'ike-and-morgan', label: 'Ike & Morgan', ogImage: '/covers/engagement-ike-and-morgan_og.jpg' },
+      { slug: 'natalie-and-michael', label: 'Natalie & Michael', ogImage: '/covers/engagement-natalie-and-michael_og.jpg' },
     ],
   },
   {

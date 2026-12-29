@@ -29,7 +29,13 @@ Two gallery components in `src/components`:
 - `ImageGallery.jsx` - CSS grid with even rows (bw, live, portraits: all portrait). Takes `images`; only this one supports `captionOnHover`.
 - `MasonryImageGallery.jsx` - takes one `images` list (cars, events, places, sports: portrait and landscape). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
 
-Both open images in a shared `yet-another-react-lightbox` instance on click.
+Every viewer is `PhotoLightbox.jsx` (`yet-another-react-lightbox`), so change it there.
+
+### Sessions (one gallery, a page per couple)
+
+A registry entry with `sessions` (only `engagement`) is split: each manifest entry carries `session`, all photos share one folder, and the order of `sessions` is the card order. A card shows its session's first photo in manifest order, and a session with no photos gets no card or page. Helpers are in `src/lib/galleries/sessions.js`.
+
+`SessionCards` opens the viewer over the cards with `history.pushState`, not a route change: loading the page removed the cards before the viewer was up. `app/[gallery]/[session]/page.jsx` serves only visitors arriving by that address. Closing there goes to the cards; the browser's Back button is left alone.
 
 ### Image data convention
 
