@@ -76,6 +76,11 @@ const markIfLoaded = (image) => {
 // Timed rather than `scrollend`, which older Safari lacks.
 const STEP_SETTLE_MS = 150;
 
+// A held arrow key repeats about 30 times a second, and each step restarts the
+// smooth scroll: taking them all left the strip stalled far behind its target,
+// then racing to it on release.
+const HELD_KEY_STEP_MS = 250;
+
 const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -277,17 +282,19 @@ export default function HomeCarousel({ photos }) {
   // On the window, not the strip, so the arrows work without focusing it first
   // and keep working after an on-screen arrow has taken the focus.
   useEffect(() => {
+    let lastStepAt = 0;
     const onKeyDown = (event) => {
       // Modified arrows belong to the browser (Back and Forward, for one).
       if (event.defaultPrevented) return;
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        step(1);
-      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        step(-1);
-      }
+      const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
+      const backward = event.key === 'ArrowLeft' || event.key === 'ArrowUp';
+      if (!forward && !backward) return;
+      event.preventDefault();
+      // Repeats are paced; separate presses all count.
+      if (event.repeat && event.timeStamp - lastStepAt < HELD_KEY_STEP_MS) return;
+      lastStepAt = event.timeStamp;
+      step(forward ? 1 : -1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
