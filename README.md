@@ -2,7 +2,7 @@
 
 Portfolio site for [anthonyfreay.com](https://www.anthonyfreay.com), built with the Next.js App Router.
 
-The site showcases photography work across multiple galleries (live music, black & white, people, places, cars, events, sports), plus a contact page with Formspree integration.
+The site showcases photography work across multiple galleries (live music, black & white, portraits, places, cars, events, sports), plus a contact page with Formspree integration.
 
 ## Stack
 
@@ -32,7 +32,7 @@ The site showcases photography work across multiple galleries (live music, black
 - `/work` - gallery index
 - `/live` - live music gallery (nav label: Live Music)
 - `/bw` - black & white gallery
-- `/people` - portrait gallery
+- `/portraits` - portrait gallery
 - `/places` - travel/street gallery (masonry)
 - `/cars` - automotive gallery (masonry)
 - `/events` - event gallery (masonry)

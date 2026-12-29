@@ -51,6 +51,9 @@ const nextConfig = {
       // still being served from public/. That file is gone, so consolidate the
       // URL onto / rather than letting it start returning 404s.
       { source: '/index.html', destination: '/', permanent: true },
+      // The People gallery became Portraits. Its photos redirect one by one
+      // through moved-images.json.
+      { source: '/people', destination: '/portraits', permanent: true },
       // Gallery slugs used to carry a topic suffix (-music, -scapes, -color,
       // -portrait) that no longer matched the folder the photo lives in. They
       // now all carry the gallery name, which is what the full-resolution
