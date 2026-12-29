@@ -43,9 +43,9 @@ export const galleries = [
     // Card order, newest first.
     sessions: [
       { slug: 'brendan-and-theresa', label: 'Brendan & Theresa' },
+      { slug: 'alison-and-ned', label: 'Alison & Ned' },
       { slug: 'ike-and-morgan', label: 'Ike & Morgan' },
       { slug: 'natalie-and-michael', label: 'Natalie & Michael' },
-      { slug: 'alison-and-ned', label: 'Alison & Ned' },
     ],
   },
   {
