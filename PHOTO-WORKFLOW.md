@@ -213,43 +213,83 @@ That one manifest feeds the gallery UI, the JSON-LD, and the image sitemap. Ther
 
 ---
 
-## Cover images
+## Link preview cards and /work tiles
 
-Two derivatives per route, from one export, because the jobs conflict — the
-`/work` tile is square and a social card is 1.91:1, so no single file serves
-both without cropping badly somewhere.
+Both are **saved images**. Adding, reordering, moving or removing photos never
+updates them; remake them by hand when you want them to change.
+
+| what | file | set in |
+|---|---|---|
+| preview for `/` | `covers/home_og.jpg`, a screenshot of `/work` | `src/app/page.jsx` |
+| preview for a gallery | `covers/<gallery>_og.jpg`, three photos side by side | `ogImage` in `registry.js` |
+| `/work` tile | a gallery photo or `covers/<gallery>_cover.jpg` | `cover.image` in `registry.js` |
+
+All preview cards here are 1200×630.
+
+### When to remake
+
+| you did this | check |
+|---|---|
+| added photos | nothing, unless you want one on a card or tile |
+| removed a photo, or moved it to another gallery | the gallery's card (it still shows the photo) and its `cover.image` |
+| changed a `/work` tile, a gallery's name or the gallery order | the `/` screenshot |
+
+If `cover.image` points at a gallery photo, moving that photo renames the file
+and breaks the tile. `npm test` catches it; pick another photo. Removing it in
+`/curate` only unregisters it, so the test stays green until the file is deleted.
+
+### A gallery's three-photo card
+
+Name the gallery, then three of its photos, left to right, without `.webp`:
 
 ```bash
-npm run add-photos -- --cover live ~/Desktop/live-cover.jpg
+node -e '
+const sharp = require("sharp");
+const [gallery, ...slugs] = process.argv.slice(1);
+Promise.all(slugs.map(async (slug, i) => ({
+  input: await sharp(`public/${gallery}/${slug}-hd.webp`).resize(400, 630).toBuffer(),
+  left: i * 400,
+  top: 0,
+})))
+  .then((panels) => sharp({ create: { width: 1200, height: 630, channels: 3, background: "#000" } })
+    .composite(panels).jpeg({ quality: 85 }).toFile(`public/covers/${gallery}_og.jpg`));
+' live A7400474-live DSC05584-live DSC02184-live
 ```
 
-| file | size | used for |
-|---|---|---|
-| `covers/<name>_cover.webp` | 900×900 | the `/work` tile (renders 400 CSS px square, so 800 on retina) |
-| `covers/<name>_og.jpg` | 1200×630 | the social card — Open Graph and Twitter |
+Each panel is cropped from the middle of the photo, so portraits work best.
+Open the file to check it before committing.
 
-Names: any gallery in the registry, plus `home` and `contact`.
+Do **not** use `add-photos -- --cover` for a gallery card: it takes one photo
+and would replace the three-photo layout.
 
-Both crop with attention focus rather than centre, so the subject survives the
-crop instead of whatever happened to be in the middle.
+### The `/` screenshot
 
-The card is **JPEG on purpose**. Several social scrapers still handle WebP
-poorly, and a card that fails to render is worse than a slightly larger file.
+Do this after the change to `/work` is deployed.
 
-After generating, point a gallery at it in its registry entry: `ogImage` for
-the card, `cover.image` for the `/work` tile (which may also be a gallery photo).
+1. Open https://www.anthonyfreay.com/work in Chrome.
+2. Open DevTools (⌥⌘I), then the device toolbar (⇧⌘M).
+3. Set the size to **1200 × 630** and the device pixel ratio to **1** (add it
+   from the ⋮ menu if hidden).
+4. Press ⇧⌘P and run **Capture screenshot**.
+5. Convert it over the old card, then check it:
 
-### Why this matters
+```bash
+sips -s format jpeg -s formatOptions 85 ~/Downloads/<screenshot>.png --out public/covers/home_og.jpg
+```
 
-The covers that exist today are 450×675 portrait or 484×450, but every route
-**declares** its OG image as 1200×630. Social platforms lay the card out from
-the declared size, so the real image is cropped or letterboxed, and at 450px
-wide it is below the threshold for a large card on Facebook and X — shares
-render as a small thumbnail instead of a banner. `/places` has no cover at all
-and points at a gallery photo.
+### A single-photo tile
 
-The same files feed the `/work` tiles, where a 450px source is upscaled 1.78×
-on a retina display — the same softness the galleries had before `-hd`.
+`npm run add-photos -- --cover <gallery> <file>` writes a square
+`<gallery>_cover.webp` for `/work`; point `cover.image` at it. It also
+overwrites `<gallery>_og.jpg` with a single-photo card, so restore that with
+`git restore public/covers/<gallery>_og.jpg` if you want to keep the three.
+
+### Seeing a new preview
+
+Messages keeps the preview it made when a link was sent. After deploying, send
+the link with `?v=2` on the end to see the new one.
+
+---
 
 ## Galleries: add, unlist, remove
 
@@ -263,9 +303,10 @@ page, the sitemap, `/curate` and `add-photos` follow it, in its order.
 2. Create `src/lib/galleries/<slug>.js` containing `export const images = [`
    and `];` on two lines.
 3. In `src/lib/galleries/index.js`, import it and add it to `manifests`.
-4. `npm run add-photos -- <slug> <folder>`, then `--cover <slug> <file>`.
-5. Point `cover.image` and `ogImage` at the covers, set `listed: true`, and
-   run `npm test`.
+4. `npm run add-photos -- <slug> <folder>`.
+5. Make its card and tile (see [above](#link-preview-cards-and-work-tiles)),
+   point `ogImage` and `cover.image` at them, set `listed: true`, and run
+   `npm test`.
 
 **Unlist**: set `listed: false`. The page keeps its address and asks search
 engines not to index it. It is **not private**: anyone with the link can see
