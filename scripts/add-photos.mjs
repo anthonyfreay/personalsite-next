@@ -374,11 +374,11 @@ async function main() {
       );
     }
     console.log(
-      `\n${c.yellow('Next:')} point the route's metadata at ` +
-        `${c.bold(`/covers/${name}_og.jpg`)} with width 1200 height 630` +
-        (GALLERIES.includes(name)
-          ? `,\nand WorkClient at ${c.bold(`covers/${name}_cover.webp`)}.\n`
-          : '.\n')
+      GALLERIES.includes(name)
+        ? `\n${c.yellow('Next:')} in the gallery's registry.js entry, set ogImage to ` +
+            `${c.bold(`/covers/${name}_og.jpg`)}\nand cover.image to ${c.bold(`/covers/${name}_cover.webp`)}.\n`
+        : `\n${c.yellow('Next:')} point the route's metadata at ` +
+            `${c.bold(`/covers/${name}_og.jpg`)} with width 1200 height 630.\n`
     );
     return;
   }

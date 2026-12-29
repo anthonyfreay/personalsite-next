@@ -10,7 +10,7 @@
 // spacing, hand-written alt text and all. Re-serialising from parsed objects
 // would reformat the whole file and bury the real change in noise.
 
-import { readFile, writeFile, rename, access } from 'node:fs/promises';
+import { readFile, writeFile, rename, access, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseHome } from './home-file.js';
 import { galleries } from './registry.js';
@@ -325,6 +325,12 @@ export async function saveGallery(gallery, order, moves = []) {
     ordered.add(src);
   }
 
+  // Moving everything out is how a gallery is renamed or removed; dropping the
+  // last photo is more likely a stray click.
+  if (order.length === 0 && claimed.size < bySrc.size) {
+    throw new Error('Refusing to empty a gallery: move the photos instead');
+  }
+
   const targets = new Map();
   for (const { to } of planned) {
     if (!targets.has(to)) targets.set(to, await readManifest(to));
@@ -341,7 +347,9 @@ export async function saveGallery(gallery, order, moves = []) {
   // --- rename files, rolling back if any step fails ---
   const renamed = [];
   try {
-    for (const { fromSrc, toSrc } of planned) {
+    for (const { to, fromSrc, toSrc } of planned) {
+      // A new gallery has no folder until its first photo arrives.
+      await mkdir(path.join(PUBLIC_DIR, to), { recursive: true });
       for (const [from, to] of [[fromSrc, toSrc], [hd(fromSrc), hd(toSrc)]]) {
         await rename(path.join(PUBLIC_DIR, from), path.join(PUBLIC_DIR, to));
         renamed.push([from, to]);

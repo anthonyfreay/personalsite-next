@@ -375,6 +375,7 @@ export default function CurateClient({ galleries }) {
               .map((name) => (
                 <option key={name} value={name}>
                   /{name}
+                  {findGallery(name)?.listed === false && ' (unlisted)'}
                 </option>
               ))}
           </select>

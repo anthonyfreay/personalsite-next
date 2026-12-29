@@ -72,3 +72,24 @@ test('an earlier redirect follows the photo to its newest home', async () => {
     { from: '/live/a-live.webp', to: '/bw/a-bw.webp' },
   ]);
 });
+
+const moveAll = [
+  { src: '/live/a-live.webp', to: 'bw' },
+  { src: '/live/b-live.webp', to: 'bw' },
+];
+
+test('every photo can be moved out, even into a gallery with no folder yet', async () => {
+  fs.writeFileSync(path.join(lib, 'home.js'), home("  '/live/a-live.webp',"));
+  fs.rmSync(path.join(root, 'public/bw'), { recursive: true });
+  await io.saveGallery('live', [], moveAll);
+  assert.ok(fs.existsSync(path.join(root, 'public/bw/a-bw.webp')));
+  assert.ok(!read('live.js').includes('src:'));
+});
+
+test('a gallery cannot be emptied by dropping photos', async () => {
+  fs.writeFileSync(path.join(lib, 'home.js'), home("  '/live/a-live.webp',"));
+  const before = read('live.js');
+  await assert.rejects(io.saveGallery('live', []), /empty a gallery/);
+  await assert.rejects(io.saveGallery('live', [], moveAll.slice(0, 1)), /empty a gallery/);
+  untouched(before);
+});

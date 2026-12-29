@@ -9,10 +9,6 @@ const root = new URL('../', import.meta.url);
 const exists = (path) => fs.existsSync(new URL(path, root));
 const slugs = galleries.map((gallery) => gallery.slug);
 
-test('galleries are in menu order', () => {
-  assert.deepEqual(slugs, ['live', 'events', 'people', 'sports', 'cars', 'bw', 'places']);
-});
-
 test('no slug is repeated or shadows another route', () => {
   assert.equal(new Set(slugs).size, slugs.length);
   for (const reserved of ['work', 'contact', 'curate', 'api', 'resume']) {
@@ -52,16 +48,13 @@ test('photo lookup covers every gallery, listed or not, in registry order', () =
   assert.equal(resolveHomePhotos([first.src])[0].route, '/places');
 });
 
-test('layouts and hover captions are unchanged', () => {
-  const layouts = Object.fromEntries(
-    Object.entries(GALLERY_LAYOUT).map(([slug, { component, options }]) => [slug, [component, options]])
-  );
-  const grid = ['grid', {}];
-  const masonry = ['masonry', { spanWideOnMobile: true }];
-  assert.deepEqual(layouts, {
-    live: grid, events: masonry, people: grid, sports: masonry, cars: masonry, bw: grid, places: masonry,
-  });
-  assert.deepEqual(galleries.filter((gallery) => gallery.captionOnHover).map((gallery) => gallery.slug), ['live']);
+test('layout options follow each gallery\'s layout', () => {
+  for (const { slug, layout, captionOnHover } of galleries) {
+    const options = layout === 'masonry' ? { spanWideOnMobile: true } : {};
+    assert.deepEqual(GALLERY_LAYOUT[slug], { component: layout, options }, slug);
+    // Only the grid can draw hover captions.
+    if (captionOnHover) assert.equal(layout, 'grid', slug);
+  }
 });
 
 test('the site menu is Home, Work, the listed galleries, then Contact', async () => {
@@ -81,7 +74,7 @@ test('curate accepts every gallery, listed or not', async () => {
 
 test('a gallery page is titled and canonical at its own address', async () => {
   const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
-  const metadata = galleryMetadata(findGallery('bw'));
+  const metadata = galleryMetadata({ ...findGallery('bw'), listed: true });
   assert.equal(metadata.title, 'Black & White | Anthony Freay');
   assert.equal(metadata.alternates.canonical, 'https://www.anthonyfreay.com/bw');
   assert.equal(metadata.openGraph.title, 'Anthony Freay \uff5c Black & White');
