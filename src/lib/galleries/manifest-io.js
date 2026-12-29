@@ -13,8 +13,9 @@
 import { readFile, writeFile, rename, access } from 'node:fs/promises';
 import path from 'node:path';
 import { parseHome } from './home-file.js';
+import { galleries } from './registry.js';
 
-export const GALLERIES = ['bw', 'live', 'people', 'cars', 'places', 'events', 'sports'];
+export const GALLERIES = galleries.map((gallery) => gallery.slug);
 
 const MANIFEST_DIR = path.join(process.cwd(), 'src', 'lib', 'galleries');
 const PUBLIC_DIR = path.join(process.cwd(), 'public');

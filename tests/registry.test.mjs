@@ -63,3 +63,18 @@ test('layouts and hover captions are unchanged', () => {
   });
   assert.deepEqual(galleries.filter((gallery) => gallery.captionOnHover).map((gallery) => gallery.slug), ['live']);
 });
+
+test('the site menu is Home, Work, the listed galleries, then Contact', async () => {
+  const { ROUTES } = await import('../src/lib/constants.js');
+  assert.deepEqual(ROUTES, [
+    { path: '/', label: 'Home' },
+    { path: '/work', label: 'Work' },
+    ...listedGalleries().map(({ slug, label }) => ({ path: `/${slug}`, label })),
+    { path: '/contact', label: 'Contact' },
+  ]);
+});
+
+test('curate accepts every gallery, listed or not', async () => {
+  const { GALLERIES } = await import('../src/lib/galleries/manifest-io.js');
+  assert.deepEqual(GALLERIES, slugs);
+});

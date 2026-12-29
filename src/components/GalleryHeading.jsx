@@ -1,4 +1,4 @@
-import { ROUTES } from '@/lib/constants';
+import { findGallery } from '@/lib/galleries/registry';
 import styles from './GalleryHeading.module.css';
 
 /**
@@ -11,12 +11,12 @@ import styles from './GalleryHeading.module.css';
  * and screen readers were already getting, without printing SEO copy at the
  * top of a photo grid, and avoids a second h1 on the page.
  *
- * The label is sourced from ROUTES so the heading, navbar and footer cannot
+ * The label is sourced from the registry so the heading, navbar and footer cannot
  * drift apart; `title` remains per-route because it is descriptive copy, not
  * navigation.
  */
 export default function GalleryHeading({ path, title }) {
-  const label = ROUTES.find((route) => route.path === path)?.label;
+  const label = findGallery(path.slice(1))?.label;
 
   return (
     <h1 className={styles.heading}>

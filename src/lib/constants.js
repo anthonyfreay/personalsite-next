@@ -1,3 +1,5 @@
+import { listedGalleries } from './galleries/registry.js';
+
 export const SITE_NAME = 'Anthony Freay';
 export const SITE_TITLE = 'Anthony Freay | Photographer & Software Engineer';
 export const SITE_DESCRIPTION = 'NYC-based photographer and software engineer. Explore portraits, concerts, and events captured by Anthony Freay.';
@@ -12,20 +14,12 @@ export const GA_MEASUREMENT_ID = 'G-5RYLFVDX71';
   404 list, the h1 and the navbar's centred title all render it, each
   uppercasing in its own CSS - so a gallery reads the same wherever it appears.
 
-  Gallery order is by prominence, not by age: the strongest three lead, and the
-  /work grid is three columns wide so each row is one tier. Changing this array
-  moves the navbar, the footer, the 404 list and the tiles together.
+  Galleries come from the registry, in its order: change them there.
 */
 export const ROUTES = [
   { path: '/', label: 'Home' },
   { path: '/work', label: 'Work' },
-  { path: '/live', label: 'Live Music' },
-  { path: '/events', label: 'Events' },
-  { path: '/people', label: 'People' },
-  { path: '/sports', label: 'Sports' },
-  { path: '/cars', label: 'Cars' },
-  { path: '/bw', label: 'B & W' },
-  { path: '/places', label: 'Places' },
+  ...listedGalleries().map(({ slug, label }) => ({ path: `/${slug}`, label })),
   { path: '/contact', label: 'Contact' },
 ];
 

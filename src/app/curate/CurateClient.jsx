@@ -5,6 +5,7 @@ import GalleryImage from '@/components/GalleryImage';
 import gridStyles from '@/components/ImageGallery.module.css';
 import masonryStyles from '@/components/MasonryImageGallery.module.css';
 import { GALLERY_LAYOUT, layoutOptions } from '@/lib/galleries/layout';
+import { findGallery } from '@/lib/galleries/registry';
 import styles from './Curate.module.css';
 
 /**
@@ -341,6 +342,7 @@ export default function CurateClient({ galleries }) {
             {galleries.map((name) => (
               <option key={name} value={name}>
                 /{name} · {LAYOUT[name]}
+                {findGallery(name)?.listed === false && ' (unlisted)'}
               </option>
             ))}
           </select>
