@@ -375,8 +375,8 @@ async function main() {
     }
     console.log(
       GALLERIES.includes(name)
-        ? `\n${c.yellow('Next:')} in the gallery's registry.js entry, set ogImage to ` +
-            `${c.bold(`/covers/${name}_og.jpg`)}\nand cover.image to ${c.bold(`/covers/${name}_cover.webp`)}.\n`
+        ? `\n${c.yellow('Next:')} set cover.image to ${c.bold(`/covers/${name}_cover.webp`)} in registry.js.\n` +
+            `${c.yellow('!')} ${name}_og.jpg is now a single photo; remake the three-photo card (PHOTO-WORKFLOW.md).\n`
         : `\n${c.yellow('Next:')} point the route's metadata at ` +
             `${c.bold(`/covers/${name}_og.jpg`)} with width 1200 height 630.\n`
     );

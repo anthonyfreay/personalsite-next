@@ -11,7 +11,14 @@ const slugs = galleries.map((gallery) => gallery.slug);
 
 test('no slug is repeated or shadows another route', () => {
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const reserved of ['work', 'contact', 'curate', 'api', 'resume']) {
+  for (const reserved of [
+    // routes
+    'work', 'contact', 'curate', 'api', 'resume',
+    // modules in src/lib/galleries
+    'home', 'home-file', 'index', 'layout', 'metadata', 'registry', 'manifest-io', 'reconcile-picks', 'dev-request',
+    // folders in public
+    'covers', 'me', 'favicon_io',
+  ]) {
     assert.ok(!slugs.includes(reserved), reserved);
   }
 });
@@ -19,7 +26,8 @@ test('no slug is repeated or shadows another route', () => {
 test('every gallery has its manifest, photo folder and cover files', () => {
   for (const { slug, cover, ogImage } of galleries) {
     assert.ok(exists(`src/lib/galleries/${slug}.js`), `${slug} manifest`);
-    assert.ok(exists(`public/${slug}`), `${slug} folder`);
+    // git does not keep an empty folder, so only a gallery with photos has one.
+    if (galleriesByRoute[`/${slug}`]?.length) assert.ok(exists(`public/${slug}`), `${slug} folder`);
     assert.ok(exists(`public${cover.image}`), `${slug} cover`);
     assert.ok(exists(`public${ogImage}`), `${slug} link preview`);
     assert.ok(galleriesByRoute[`/${slug}`], `${slug} is not imported in index.js`);
@@ -44,8 +52,8 @@ test('an unlisted gallery drops out of the listed set but can still be found', (
 
 test('photo lookup covers every gallery, listed or not, in registry order', () => {
   assert.deepEqual(Object.keys(galleriesByRoute), slugs.map((slug) => `/${slug}`));
-  const [first] = galleriesByRoute['/places'];
-  assert.equal(resolveHomePhotos([first.src])[0].route, '/places');
+  const [route, [first]] = Object.entries(galleriesByRoute).find(([, photos]) => photos.length);
+  assert.equal(resolveHomePhotos([first.src])[0].route, route);
 });
 
 test('layout options follow each gallery\'s layout', () => {
@@ -72,9 +80,18 @@ test('curate accepts every gallery, listed or not', async () => {
   assert.deepEqual(GALLERIES, slugs);
 });
 
+// A fixture, so removing or renaming a real gallery cannot break these.
+const sample = {
+  slug: 'bw',
+  name: 'Black & White',
+  description: 'Sample',
+  ogImage: '/covers/bw_og.jpg',
+  listed: true,
+};
+
 test('a gallery page is titled and canonical at its own address', async () => {
   const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
-  const metadata = galleryMetadata({ ...findGallery('bw'), listed: true });
+  const metadata = galleryMetadata(sample);
   assert.equal(metadata.title, 'Black & White | Anthony Freay');
   assert.equal(metadata.alternates.canonical, 'https://www.anthonyfreay.com/bw');
   assert.equal(metadata.openGraph.title, 'Anthony Freay \uff5c Black & White');
@@ -84,6 +101,5 @@ test('a gallery page is titled and canonical at its own address', async () => {
 
 test('an unlisted gallery asks search engines not to index it', async () => {
   const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
-  const metadata = galleryMetadata({ ...findGallery('bw'), listed: false });
-  assert.deepEqual(metadata.robots, { index: false });
+  assert.deepEqual(galleryMetadata({ ...sample, listed: false }).robots, { index: false });
 });

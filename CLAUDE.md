@@ -23,7 +23,7 @@ Next.js 16 App Router site, all JS/JSX (no TypeScript). Path alias `@/*` maps to
 
 An unlisted gallery is still built and served, carries `noindex`, and is left out of the menus, `/work`, the 404 page and the sitemap. Look a gallery up with `findGallery()`, not through `ROUTES`, which holds listed galleries only. Adding, unlisting and removing are covered in [PHOTO-WORKFLOW.md](PHOTO-WORKFLOW.md).
 
-`src/lib/galleries/layout.js` is the single source of truth for which component and options each route uses; `/curate` reads it so its preview matches the real page. Change a route's layout there, not in the page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
+Set a gallery's layout with `layout` in `registry.js`; `src/lib/galleries/layout.js` derives each component's options from it, and `/curate` reads the same, so its preview matches the real page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
 
 Two gallery components in `src/components`:
 - `ImageGallery.jsx` - CSS grid with even rows (bw, live, people: all portrait). Takes `images`; only this one supports `captionOnHover`.

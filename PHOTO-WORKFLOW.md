@@ -281,8 +281,9 @@ sips -s format jpeg -s formatOptions 85 ~/Downloads/<screenshot>.png --out publi
 
 `npm run add-photos -- --cover <gallery> <file>` writes a square
 `<gallery>_cover.webp` for `/work`; point `cover.image` at it. It also
-overwrites `<gallery>_og.jpg` with a single-photo card, so restore that with
-`git restore public/covers/<gallery>_og.jpg` if you want to keep the three.
+overwrites `<gallery>_og.jpg` with a single-photo card. If the three-photo card
+was committed, `git restore public/covers/<gallery>_og.jpg` brings it back;
+otherwise remake it **after** running this.
 
 ### Seeing a new preview
 
@@ -298,14 +299,16 @@ page, the sitemap, `/curate` and `add-photos` follow it, in its order.
 
 **Add**
 
-1. Add an entry to the registry. Set `layout` by hand: `grid` for all
+1. Add an entry to the registry. The slug must not be a route or a file name
+   already in use, such as `home` (`npm test` checks). Set `layout` by hand: `grid` for all
    portrait, `masonry` if it mixes in landscape. Start with `listed: false`.
 2. Create `src/lib/galleries/<slug>.js` containing `export const images = [`
    and `];` on two lines.
 3. In `src/lib/galleries/index.js`, import it and add it to `manifests`.
 4. `npm run add-photos -- <slug> <folder>`.
-5. Make its card and tile (see [above](#link-preview-cards-and-work-tiles)),
-   point `ogImage` and `cover.image` at them, set `listed: true`, and run
+5. Make its tile first, if it needs its own, then its card: the tile command
+   overwrites the card (see [above](#link-preview-cards-and-work-tiles)).
+   Point `ogImage` and `cover.image` at them, set `listed: true`, and run
    `npm test`.
 
 **Unlist**: set `listed: false`. The page keeps its address and asks search
