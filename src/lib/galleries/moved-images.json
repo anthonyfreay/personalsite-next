@@ -33,7 +33,7 @@
   },
   {
     "from": "/people/A7403286-people.webp",
-    "to": "/portraits/A7403286-portraits.webp"
+    "to": "/engagement/A7403286-engagement.webp"
   },
   {
     "from": "/people/A7408315-people.webp",
@@ -41,11 +41,11 @@
   },
   {
     "from": "/people/A7408909-people.webp",
-    "to": "/portraits/A7408909-portraits.webp"
+    "to": "/engagement/A7408909-engagement.webp"
   },
   {
     "from": "/people/A7404306-people.webp",
-    "to": "/portraits/A7404306-portraits.webp"
+    "to": "/engagement/A7404306-engagement.webp"
   },
   {
     "from": "/people/A7409449-people.webp",
@@ -81,11 +81,11 @@
   },
   {
     "from": "/people/A7409299-people.webp",
-    "to": "/portraits/A7409299-portraits.webp"
+    "to": "/engagement/A7409299-engagement.webp"
   },
   {
     "from": "/people/A7404298-people.webp",
-    "to": "/portraits/A7404298-portraits.webp"
+    "to": "/engagement/A7404298-engagement.webp"
   },
   {
     "from": "/people/A7409817-people.webp",
@@ -93,11 +93,11 @@
   },
   {
     "from": "/people/A7409170-people.webp",
-    "to": "/portraits/A7409170-portraits.webp"
+    "to": "/engagement/A7409170-engagement.webp"
   },
   {
     "from": "/people/A7403218-people.webp",
-    "to": "/portraits/A7403218-portraits.webp"
+    "to": "/engagement/A7403218-engagement.webp"
   },
   {
     "from": "/people/A7401749-people.webp",
@@ -113,7 +113,7 @@
   },
   {
     "from": "/people/A7409149-people.webp",
-    "to": "/portraits/A7409149-portraits.webp"
+    "to": "/engagement/A7409149-engagement.webp"
   },
   {
     "from": "/people/A7200334-people.webp",
@@ -133,7 +133,7 @@
   },
   {
     "from": "/people/A7409092-people.webp",
-    "to": "/portraits/A7409092-portraits.webp"
+    "to": "/engagement/A7409092-engagement.webp"
   },
   {
     "from": "/people/A7401916-people.webp",
@@ -145,10 +145,50 @@
   },
   {
     "from": "/people/A7409184-people.webp",
-    "to": "/portraits/A7409184-portraits.webp"
+    "to": "/engagement/A7409184-engagement.webp"
   },
   {
     "from": "/people/A7201581-Edit-people.webp",
     "to": "/portraits/A7201581-Edit-portraits.webp"
+  },
+  {
+    "from": "/portraits/A7403286-portraits.webp",
+    "to": "/engagement/A7403286-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7408909-portraits.webp",
+    "to": "/engagement/A7408909-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7404306-portraits.webp",
+    "to": "/engagement/A7404306-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409170-portraits.webp",
+    "to": "/engagement/A7409170-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409299-portraits.webp",
+    "to": "/engagement/A7409299-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7404298-portraits.webp",
+    "to": "/engagement/A7404298-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7403218-portraits.webp",
+    "to": "/engagement/A7403218-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409149-portraits.webp",
+    "to": "/engagement/A7409149-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409092-portraits.webp",
+    "to": "/engagement/A7409092-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409184-portraits.webp",
+    "to": "/engagement/A7409184-engagement.webp"
   }
 ]
