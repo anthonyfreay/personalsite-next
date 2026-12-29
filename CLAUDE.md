@@ -24,11 +24,11 @@ Gallery routes follow one of two patterns. Both read their photos from the manif
 1. **Server page only** (`bw`, `live`, `people`): `page.jsx` defines `metadata` and JSON-LD, builds `imageData = withHd(<manifest>)` and renders `<ImageGallery images={imageData} />` (a client component inside a server-rendered page).
 2. **Server page + Client component** (`cars`, `events`, `places`, `sports`: `page.jsx` + `<Category>Client.jsx`): `page.jsx` holds `metadata`/JSON-LD, and the `'use client'` file renders `MasonryImageGallery`. The split exists because `MasonryImageGallery` owns lightbox state and can't share a file with server `metadata` exports.
 
-`src/lib/galleries/layout.js` is the single source of truth for which component and options each route uses; `/curate` reads it so its preview matches the real page. Change a route's layout there, not in the page.
+`src/lib/galleries/layout.js` is the single source of truth for which component and options each route uses; `/curate` reads it so its preview matches the real page. Change a route's layout there, not in the page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
 
 Two gallery components in `src/components`:
-- `ImageGallery.jsx` - flex-wrap grid (bw, live, people).
-- `MasonryImageGallery.jsx` - takes separate `horizontalImages`/`verticalImages` arrays and interleaves them proportionally (cars, events, places, sports). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
+- `ImageGallery.jsx` - CSS grid with even rows (bw, live, people: all portrait). Takes `images`; only this one supports `captionOnHover`.
+- `MasonryImageGallery.jsx` - takes one `images` list (cars, events, places, sports: portrait and landscape). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
 
 Both open images in a shared `yet-another-react-lightbox` instance on click.
 
