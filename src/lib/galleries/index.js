@@ -16,6 +16,7 @@ import { images as places } from './places.js';
 import { images as events } from './events.js';
 import { images as sports } from './sports.js';
 import { picks as homePicks } from './home.js';
+import { galleries } from './registry.js';
 
 /**
  * Add the high-resolution variant path for an image list.
@@ -41,16 +42,13 @@ export {
   sports,
 };
 
-/** Route path -> image list, for consumers that iterate every gallery. */
-export const galleriesByRoute = {
-  '/bw': bw,
-  '/live': live,
-  '/people': people,
-  '/places': places,
-  '/cars': cars,
-  '/events': events,
-  '/sports': sports,
-};
+// Imports must be static for the bundler, so a new gallery needs its line here.
+const manifests = { bw, live, people, cars, places, events, sports };
+
+/** Route path -> image list, for every gallery, listed or not, in registry order. */
+export const galleriesByRoute = Object.fromEntries(
+  galleries.map(({ slug }) => [`/${slug}`, manifests[slug]])
+);
 
 /**
  * The landing page photos: each `home.js` pick looked up in its gallery.
