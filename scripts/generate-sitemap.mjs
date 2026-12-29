@@ -4,22 +4,20 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 import { galleriesByRoute } from '../src/lib/galleries/index.js';
+import { listedGalleries } from '../src/lib/galleries/registry.js';
+import { galleryEntryDate } from './gallery-entry-date.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
 
 const SITE_URL = 'https://www.anthonyfreay.com';
 
+const galleryRoutes = listedGalleries().map(({ slug }) => `/${slug}`);
+
 const routes = [
   '/',
   '/work',
-  '/live',
-  '/events',
-  '/people',
-  '/sports',
-  '/cars',
-  '/bw',
-  '/places',
+  ...galleryRoutes,
   '/contact',
   // The PDF, not the /resume shortcut that redirects to it: a sitemap should
   // list the URL that returns 200, or Search Console reports it as "Page with
@@ -30,14 +28,11 @@ const routes = [
 // Map each route to the source that determines its content.
 const routeSources = {
   '/': 'src/app/page.jsx',
-  '/work': 'src/app/work',
-  '/live': 'src/app/live',
-  '/bw': 'src/app/bw',
-  '/people': 'src/app/people',
-  '/places': 'src/app/places',
-  '/cars': 'src/app/cars',
-  '/events': 'src/app/events',
-  '/sports': 'src/app/sports',
+  '/work': ['src/app/work', 'src/lib/galleries/registry.js'],
+  // One page builds every gallery. :(literal) stops git reading [] as a glob.
+  ...Object.fromEntries(
+    galleryRoutes.map((route) => [route, ':(literal)src/app/[gallery]'])
+  ),
   '/contact': 'src/app/contact',
   '/resume_anthony_freay.pdf': 'public/resume_anthony_freay.pdf',
 };
@@ -51,7 +46,7 @@ const manifestFor = (route) =>
 // A build-date stamp on every URL is a signal Google learns to ignore, so fall
 // back to omitting <lastmod> rather than asserting something untrue.
 function getLastMod(route) {
-  const sources = [routeSources[route], manifestFor(route)].filter(Boolean);
+  const sources = [routeSources[route], manifestFor(route)].flat().filter(Boolean);
   if (!sources.length) return null;
 
   const dates = sources
@@ -67,6 +62,8 @@ function getLastMod(route) {
         return null;
       }
     })
+    // A gallery's text lives in its registry block, not in a file of its own.
+    .concat(galleriesByRoute[route] ? galleryEntryDate(route.slice(1), repoRoot) : null)
     .filter(Boolean);
 
   if (!dates.length) return null;

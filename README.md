@@ -17,10 +17,10 @@ The site showcases photography work across multiple galleries (live music, black
 
 ## Project Structure
 
-- `src/app` - route pages, route-level metadata, and client route components
+- `src/app` - route pages and metadata; `[gallery]` builds every gallery
 - `src/components` - shared UI components (`Navbar`, `SiteRule`, galleries, contact form)
 - `src/lib/constants.js` - site-level metadata/constants, nav routes, link-preview titles
-- `src/lib/galleries` - one photo manifest per gallery, plus `home.js` (the landing-page picks)
+- `src/lib/galleries` - `registry.js` (the list of galleries), one photo manifest per gallery, and `home.js` (the landing-page picks)
 - `public` - static assets (gallery images, covers, favicon, resume, sitemap)
 - `scripts/add-photos.mjs` - photo pipeline (see Adding photos)
 - `scripts/generate-sitemap.mjs` - builds `public/sitemap.xml` with image entries
@@ -78,7 +78,7 @@ Open `http://localhost:3000`.
 ## SEO & Analytics
 
 - Global metadata is configured in `src/app/layout.jsx` and `src/lib/constants.js`.
-- Route-level metadata is defined in each route's `page.jsx`.
+- Route-level metadata is defined in each route's `page.jsx`; gallery metadata comes from `registry.js`.
 - JSON-LD is embedded on the home and gallery pages.
 - Google Analytics is added via `GoogleAnalytics` in `src/app/layout.jsx`.
 - Vercel Analytics and Speed Insights are enabled in `src/app/layout.jsx`.

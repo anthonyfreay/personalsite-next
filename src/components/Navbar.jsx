@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Icons from './Icons';
 import { ROUTES, isHomePath } from '@/lib/constants';
+import { findGallery } from '@/lib/galleries/registry';
 import styles from './Navbar.module.css';
 
 const navLinks = [
@@ -20,15 +21,13 @@ const navLinks = [
 */
 const NON_GALLERY = new Set(['/', '/work', '/contact']);
 const galleryRoutes = ROUTES.filter((route) => !NON_GALLERY.has(route.path));
-const galleryLabel = (pathname) =>
-  NON_GALLERY.has(pathname)
-    ? null
-    : galleryRoutes.find((route) => route.path === pathname)?.label ?? null;
+// From the registry, not ROUTES: an unlisted gallery's page is still a gallery.
+const galleryAt = (pathname) => findGallery(pathname.slice(1));
 
 export default function Navbar() {
   const pathname = usePathname();
   const isHome = isHomePath(pathname);
-  const label = galleryLabel(pathname);
+  const label = galleryAt(pathname)?.label ?? null;
   const [open, setOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
   const workRef = useRef(null);
@@ -79,7 +78,7 @@ export default function Navbar() {
     );
   }
 
-  const isGallery = galleryRoutes.some((route) => route.path === pathname);
+  const isGallery = Boolean(galleryAt(pathname));
 
   /*
     No dropdown on /work itself. The tile grid on that page already lists every

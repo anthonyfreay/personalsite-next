@@ -47,10 +47,6 @@ export async function POST(request) {
   if (!Array.isArray(order)) return badRequest('order must be an array of src strings');
   if (order.some((src) => typeof src !== 'string')) return badRequest('order must contain only strings');
 
-  // An empty order would silently blank a gallery; make that an explicit error
-  // rather than something a stray click can do.
-  if (order.length === 0) return badRequest('Refusing to empty a gallery');
-
   if (!Array.isArray(moves)) return badRequest('moves must be an array');
   if (moves.some((m) => typeof m?.src !== 'string' || typeof m?.to !== 'string')) {
     return badRequest('each move must be { src, to }');

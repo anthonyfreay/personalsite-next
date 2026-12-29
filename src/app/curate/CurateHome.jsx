@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { reconcilePicks } from '@/lib/galleries/reconcile-picks';
+import { findGallery } from '@/lib/galleries/registry';
 import styles from './Curate.module.css';
 import homeStyles from './CurateHome.module.css';
 
@@ -292,7 +293,9 @@ export default function CurateHome({ active }) {
           {byGallery.map(([gallery, items]) => (
             <section key={gallery} aria-label={`/${gallery} photos`}>
               <h2 className={homeStyles.heading}>
-                /{gallery} <span className={homeStyles.count}>{items.length}</span>
+                /{gallery}
+                {findGallery(gallery)?.listed === false && ' (unlisted)'}{' '}
+                <span className={homeStyles.count}>{items.length}</span>
               </h2>
               <div className={homeStyles.sheet}>
                 {items.map((photo) => {
