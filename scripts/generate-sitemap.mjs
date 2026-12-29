@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 
 import { galleriesByRoute } from '../src/lib/galleries/index.js';
 import { listedGalleries } from '../src/lib/galleries/registry.js';
+import { galleryEntryDate } from './gallery-entry-date.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
@@ -27,7 +28,7 @@ const routes = [
 // Map each route to the source that determines its content.
 const routeSources = {
   '/': 'src/app/page.jsx',
-  '/work': 'src/app/work',
+  '/work': ['src/app/work', 'src/lib/galleries/registry.js'],
   // One page builds every gallery. :(literal) stops git reading [] as a glob.
   ...Object.fromEntries(
     galleryRoutes.map((route) => [route, ':(literal)src/app/[gallery]'])
@@ -45,7 +46,7 @@ const manifestFor = (route) =>
 // A build-date stamp on every URL is a signal Google learns to ignore, so fall
 // back to omitting <lastmod> rather than asserting something untrue.
 function getLastMod(route) {
-  const sources = [routeSources[route], manifestFor(route)].filter(Boolean);
+  const sources = [routeSources[route], manifestFor(route)].flat().filter(Boolean);
   if (!sources.length) return null;
 
   const dates = sources
@@ -61,6 +62,8 @@ function getLastMod(route) {
         return null;
       }
     })
+    // A gallery's text lives in its registry block, not in a file of its own.
+    .concat(galleriesByRoute[route] ? galleryEntryDate(route.slice(1), repoRoot) : null)
     .filter(Boolean);
 
   if (!dates.length) return null;
