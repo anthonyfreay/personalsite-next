@@ -40,9 +40,9 @@ export const galleries = [
     ogImage: '/covers/events_og.jpg',
   },
   {
-    slug: 'people',
-    label: 'People',
-    name: 'People',
+    slug: 'portraits',
+    label: 'Portraits',
+    name: 'Portraits',
     heading: 'Portrait Photography',
     description: 'Portraits by Anthony Freay. Capturing candid and lifestyle moments.',
     intro: 'Portrait and lifestyle photography by Anthony Freay, based in New York City. This gallery features candid and environmental portraits shot across NYC landmarks, studios, parks, and neighborhoods — capturing genuine moments and personality.',
@@ -50,8 +50,8 @@ export const galleries = [
     layout: 'grid',
     captionOnHover: false,
     listed: true,
-    cover: { image: '/covers/people_cover.jpg', alt: 'Portrait and lifestyle photography' },
-    ogImage: '/covers/people_og.jpg',
+    cover: { image: '/covers/portraits_cover.jpg', alt: 'Portrait and lifestyle photography' },
+    ogImage: '/covers/portraits_og.jpg',
   },
   {
     slug: 'sports',

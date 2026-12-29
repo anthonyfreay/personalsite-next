@@ -135,7 +135,7 @@ Landscape photos were exported two different ways:
 
 | galleries | landscape sizing | `-hd` long edge |
 |---|---|---|
-| `bw`, `live`, `people`, `events` | long edge | **1620px** ✅ |
+| `bw`, `live`, `portraits`, `events` | long edge | **1620px** ✅ |
 | `cars`, most of `places` | width | 1080px ⚠️ |
 
 The width-constrained ones are 1.5× short of what the full-screen lightbox wants, so landscape shots there look softer when opened. Re-exporting `cars` and `places` with `--force` brings them onto the long-edge standard the script now uses.

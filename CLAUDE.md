@@ -26,7 +26,7 @@ An unlisted gallery is still built and served, carries `noindex`, and is left ou
 Set a gallery's layout with `layout` in `registry.js`; `src/lib/galleries/layout.js` derives each component's options from it, and `/curate` reads the same, so its preview matches the real page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
 
 Two gallery components in `src/components`:
-- `ImageGallery.jsx` - CSS grid with even rows (bw, live, people: all portrait). Takes `images`; only this one supports `captionOnHover`.
+- `ImageGallery.jsx` - CSS grid with even rows (bw, live, portraits: all portrait). Takes `images`; only this one supports `captionOnHover`.
 - `MasonryImageGallery.jsx` - takes one `images` list (cars, events, places, sports: portrait and landscape). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
 
 Both open images in a shared `yet-another-react-lightbox` instance on click.
