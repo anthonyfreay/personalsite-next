@@ -22,7 +22,9 @@ const navLinks = [
 const NON_GALLERY = new Set(['/', '/work', '/contact']);
 const galleryRoutes = ROUTES.filter((route) => !NON_GALLERY.has(route.path));
 // From the registry, not ROUTES: an unlisted gallery's page is still a gallery.
-const galleryAt = (pathname) => findGallery(pathname.slice(1));
+// '/engagement/a-couple' belongs to '/engagement'.
+const sectionOf = (pathname) => `/${pathname.split('/')[1]}`;
+const galleryAt = (pathname) => findGallery(sectionOf(pathname).slice(1));
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -153,7 +155,7 @@ export default function Navbar() {
                     key={route.path}
                     href={route.path}
                     className={`${styles.dropdownItem} ${
-                      pathname === route.path ? styles.dropdownItemCurrent : ''
+                      sectionOf(pathname) === route.path ? styles.dropdownItemCurrent : ''
                     }`}
                     onClick={() => setWorkOpen(false)}
                   >
@@ -228,7 +230,7 @@ export default function Navbar() {
                   key={route.path}
                   href={route.path}
                   className={`${styles.mobileGalleryItem} ${
-                    pathname === route.path ? styles.dropdownItemCurrent : ''
+                    sectionOf(pathname) === route.path ? styles.dropdownItemCurrent : ''
                   }`}
                   onClick={() => setOpen(false)}
                 >

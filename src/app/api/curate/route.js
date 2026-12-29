@@ -2,7 +2,7 @@
 //
 // GET  ?gallery=live   -> that gallery's entries in render order
 // POST { gallery, order, moves } -> rewrite the manifest to that order, and
-//                                   move `moves` ([{src, to}]) into other galleries
+//                                   apply `moves` ([{src, to, session?}])
 //
 // Writing source files from an HTTP handler is only ever acceptable on a
 // developer's own machine, so every method refuses outside `next dev`. The
@@ -50,6 +50,9 @@ export async function POST(request) {
   if (!Array.isArray(moves)) return badRequest('moves must be an array');
   if (moves.some((m) => typeof m?.src !== 'string' || typeof m?.to !== 'string')) {
     return badRequest('each move must be { src, to }');
+  }
+  if (moves.some((m) => m.session !== undefined && typeof m.session !== 'string')) {
+    return badRequest('a move\'s session must be a string');
   }
 
   try {

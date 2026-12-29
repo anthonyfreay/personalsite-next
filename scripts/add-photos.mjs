@@ -7,6 +7,7 @@
  *
  *   npm run add-photos -- live ~/Desktop/exports
  *   npm run add-photos -- events shot.jpg --alt "Cake"
+ *   npm run add-photos -- engagement ~/exports --session alison-and-ned
  *   npm run add-photos -- --check
  *   npm run add-photos -- places ~/re-exports --force
  *
@@ -38,7 +39,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseHome } from '../src/lib/galleries/home-file.js';
-import { galleries } from '../src/lib/galleries/registry.js';
+import { findGallery, galleries } from '../src/lib/galleries/registry.js';
+import { untaggedPhotos } from '../src/lib/galleries/sessions.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
@@ -137,6 +139,12 @@ function existingSources(gallery) {
   );
 }
 
+/** The session currently recorded for a src, if any. */
+function existingSession(gallery, src) {
+  const line = readManifest(gallery).split('\n').find((l) => l.includes(`src: '${src}'`));
+  return line?.match(/session:\s*'([^']*)'/)?.[1];
+}
+
 /** The alt text currently recorded for a src, if any. */
 function existingAlt(gallery, src) {
   const re = new RegExp(
@@ -159,7 +167,8 @@ function replaceInManifest(gallery, entry) {
 function formatRow(e) {
   return (
     `  { alt: '${e.alt.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ` +
-    `src: '${e.src}', width: ${e.width}, height: ${e.height}, color: '${e.color}' },`
+    `src: '${e.src}', width: ${e.width}, height: ${e.height}, color: '${e.color}'` +
+    `${e.session ? `, session: '${e.session}'` : ''} },`
   );
 }
 
@@ -315,12 +324,18 @@ function check() {
     const registered = new Set(entries.map((e) => path.basename(e)));
     const orphans = onDisk.filter((f) => !registered.has(f));
 
-    const bad = missing.length + orphans.length;
+    const tagged = [...s.matchAll(/src:\s*'([^']+)'(?:.*?session:\s*'([^']*)')?/g)].map(
+      ([, src, session]) => ({ src, session })
+    );
+    const untagged = untaggedPhotos(findGallery(gallery), tagged);
+
+    const bad = missing.length + orphans.length + untagged.length;
     problems += bad;
     const label = bad === 0 ? c.green('ok') : c.red(`${bad} problem(s)`);
     console.log(`  /${gallery.padEnd(7)} ${String(entries.length).padStart(3)} entries  ${label}`);
     missing.forEach((f) => console.log(`      ${c.red('missing file')}  ${f}`));
     orphans.forEach((f) => console.log(`      ${c.yellow('unreferenced')}  /${gallery}/${f}`));
+    untagged.forEach((f) => console.log(`      ${c.red('wrong session')}  ${f}`));
   }
 
   // home.js lists photos by src and owns none, so each pick must still be
@@ -390,6 +405,13 @@ async function main() {
     if (!alt) fail('--alt needs a value');
     argv.splice(altIndex, 2);
   }
+  const sessionIndex = argv.indexOf('--session');
+  let session = null;
+  if (sessionIndex !== -1) {
+    session = argv[sessionIndex + 1];
+    if (!session) fail('--session needs a value');
+    argv.splice(sessionIndex, 2);
+  }
   const dryRun = argv.includes('--dry-run');
   const force = argv.includes('--force');
   const positional = argv.filter((a) => !a.startsWith('--'));
@@ -405,6 +427,7 @@ ${c.bold('Covers')}   npm run add-photos -- --cover <name> <file>
          names: ${COVER_TARGETS.join(', ')}
 
 ${c.bold('Options')}  --alt "text"   caption for a single photo
+         --session slug which session the photos belong to (galleries split into them)
          --force        re-derive photos already in the manifest, keeping their alt
          --dry-run      show what would happen
 
@@ -422,7 +445,22 @@ ${c.bold('Galleries')}  ${GALLERIES.join(', ')}
     fail('--alt sets one caption, but several images were given. Add them one at a time, or edit the manifest afterwards.');
   }
 
+  // `-hd` marks the large copy this script writes, so a source named that way
+  // would make `-hd-hd` files that --check does not look at.
+  const clashing = sources.map((file) => path.basename(file)).filter((name) => /-hd\.\w+$/i.test(name));
+  if (clashing.length) fail(`Rename these, which end in -hd: ${clashing.join(', ')}`);
+
   const already = existingSources(gallery);
+
+  // Checked before anything is written. A replaced photo keeps its session.
+  const sessions = findGallery(gallery).sessions?.map((entry) => entry.slug);
+  const isNew = (file) => !already.has(`/${gallery}/${path.basename(file).replace(SOURCE_EXT, '')}.webp`);
+  if (session && !sessions?.includes(session)) {
+    fail(sessions ? `Unknown session "${session}". Expected one of: ${sessions.join(', ')}` : `/${gallery} has no sessions`);
+  }
+  if (sessions && !session && sources.some(isNew)) {
+    fail(`/${gallery} needs --session, one of: ${sessions.join(', ')}`);
+  }
   const entries = [];
   const replaced = [];
   const rejected = [];
@@ -470,6 +508,8 @@ ${c.bold('Galleries')}  ${GALLERIES.join(', ')}
       rejected.push(err.slug);
       continue;
     }
+
+    entry.session = session ?? (isKnown ? existingSession(gallery, src) : undefined);
 
     if (isKnown) {
       replaceInManifest(gallery, entry);

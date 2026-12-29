@@ -1,8 +1,8 @@
 import { SITE_URL, shareTitle } from '../constants.js';
 
-/** Tab title, link preview and indexing for one gallery page. */
-export function galleryMetadata({ slug, name, description, ogImage, listed }) {
-  const url = `${SITE_URL}/${slug}`;
+/** Tab title, link preview and indexing for the page at `path`. */
+function pageMetadata({ path, name, description, ogImage, listed }) {
+  const url = `${SITE_URL}${path}`;
   const image = `${SITE_URL}${ogImage}`;
   return {
     title: `${name} | Anthony Freay`,
@@ -18,3 +18,16 @@ export function galleryMetadata({ slug, name, description, ogImage, listed }) {
     ...(listed ? {} : { robots: { index: false } }),
   };
 }
+
+export const galleryMetadata = ({ slug, ...gallery }) =>
+  pageMetadata({ path: `/${slug}`, ...gallery });
+
+/** A session shows the gallery's preview card until it has its own. */
+export const sessionMetadata = (gallery, session) =>
+  pageMetadata({
+    path: `/${gallery.slug}/${session.slug}`,
+    name: session.label,
+    description: `${session.label}. ${gallery.name} photography by Anthony Freay.`,
+    ogImage: session.ogImage ?? gallery.ogImage,
+    listed: gallery.listed,
+  });

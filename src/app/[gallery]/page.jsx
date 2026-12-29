@@ -1,10 +1,12 @@
 import GalleryHeading from '@/components/GalleryHeading';
 import ImageGallery from '@/components/ImageGallery';
 import MasonryImageGallery from '@/components/MasonryImageGallery';
+import SessionCards from '@/components/SessionCards';
 import { galleriesByRoute, withHd } from '@/lib/galleries';
 import { layoutOptions } from '@/lib/galleries/layout';
 import { galleryMetadata } from '@/lib/galleries/metadata';
 import { galleries, findGallery } from '@/lib/galleries/registry';
+import { sessionsWithPhotos } from '@/lib/galleries/sessions';
 import {
   imageGalleryJsonLd,
   breadcrumbJsonLd,
@@ -23,8 +25,8 @@ export async function generateMetadata({ params }) {
 
 export default async function GalleryPage({ params }) {
   const { gallery: slug } = await params;
-  const { label, heading, description, intro, jsonLdName, layout, captionOnHover } =
-    findGallery(slug);
+  const gallery = findGallery(slug);
+  const { label, heading, description, intro, jsonLdName, layout, captionOnHover } = gallery;
   const path = `/${slug}`;
   const images = withHd(galleriesByRoute[path]);
 
@@ -47,6 +49,17 @@ export default async function GalleryPage({ params }) {
       <p className="sr-only">{intro}</p>
     </>
   );
+
+  if (gallery.sessions) {
+    return (
+      <div className="flex flex-col min-h-screen">
+        {header}
+        <div className="w-full flex-1">
+          <SessionCards path={path} sessions={sessionsWithPhotos(gallery, images)} />
+        </div>
+      </div>
+    );
+  }
 
   // The two layouts wrap the page differently; see the note on gallery
   // wrappers in CLAUDE.md before unifying them.

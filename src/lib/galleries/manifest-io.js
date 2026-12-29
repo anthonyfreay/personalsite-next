@@ -32,6 +32,10 @@ const manifestPath = (gallery) => path.join(MANIFEST_DIR, `${gallery}.js`);
 
 export const isGallery = (gallery) => GALLERIES.includes(gallery);
 
+/** The session slugs of a gallery split into sessions, otherwise null. */
+const sessionsOf = (slug) =>
+  galleries.find((gallery) => gallery.slug === slug)?.sessions?.map((session) => session.slug) ?? null;
+
 /**
  * Split a manifest into the text before the array, the entry lines, and the
  * text after. Entry lines are kept verbatim and keyed by `src`, which is unique
@@ -92,6 +96,7 @@ export async function loadGallery(gallery) {
     // Parsed so curate shows what a tile actually says rather than assuming
     // the label is the alt.
     caption: str(line, 'caption'),
+    session: str(line, 'session'),
     color: str(line, 'color'),
     width: num(line, 'width'),
     height: num(line, 'height'),
@@ -251,11 +256,29 @@ export function retarget(src, source, target) {
   return `/${target}/${base}-${target}${ext}`;
 }
 
-/** Rewrite an entry line for its new home: new src, and no /live-only caption. */
-function rewriteLine(line, fromSrc, toSrc) {
-  return line
-    .replace(`'${fromSrc}'`, `'${toSrc}'`)
-    .replace(/\s*caption:\s*'(?:[^'\\]|\\.)*',/, '');
+/** The line tagged with `session`, or untagged without one. */
+function tagLine(line, session) {
+  const untagged = line.replace(/,\s*session:\s*'[^']*'/, '');
+  return session ? untagged.replace(/,?\s*\},\s*$/, `, session: '${session}' },`) : untagged;
+}
+
+/** Rewrite an entry line for its new home: new src and session, and no /live-only caption. */
+function rewriteLine(line, fromSrc, toSrc, session) {
+  return tagLine(
+    line
+      .replace(`'${fromSrc}'`, `'${toSrc}'`)
+      .replace(/\s*caption:\s*'(?:[^'\\]|\\.)*',/, ''),
+    session
+  );
+}
+
+/** Throws unless `session` suits the gallery a photo is headed for. */
+function checkSession(src, gallery, session) {
+  const sessions = sessionsOf(gallery);
+  if (!sessions && session) throw new Error(`${src}: /${gallery} has no sessions`);
+  if (sessions && !sessions.includes(session)) {
+    throw new Error(`${src}: /${gallery} needs a session, one of ${sessions.join(', ')}`);
+  }
 }
 
 /**
@@ -279,8 +302,10 @@ function addRedirects(redirects, moves) {
 /**
  * Apply `order` to `gallery` and move `moves` out of it, in one operation.
  *
- * `moves` is [{ src, to }]. Moved entries must not also appear in `order` --
- * the caller decides an entry's fate once.
+ * `moves` is [{ src, to, session? }]. Moved entries must not also appear in
+ * `order` -- the caller decides an entry's fate once. The exception is a change
+ * of session, where `to` is `gallery` itself: the photo stays, so it is in
+ * `order`, and only its tag changes.
  *
  * Everything that can reject the save -- the moves, the order, and parsing each
  * file that will be rewritten -- happens before anything is written, and the
@@ -294,14 +319,22 @@ export async function saveGallery(gallery, order, moves = []) {
   // --- validate every move before touching disk ---
   const planned = [];
   const claimed = new Set();
+  const retagged = new Map();
 
-  for (const { src, to } of moves) {
+  for (const { src, to, session } of moves) {
     if (!isGallery(to)) throw new Error(`Unknown gallery: ${to}`);
-    if (to === gallery) throw new Error(`${src}: already in ${gallery}`);
     const entry = bySrc.get(src);
     if (!entry) throw new Error(`${gallery}: unknown image ${src}`);
+    if (claimed.has(src) || retagged.has(src)) throw new Error(`${src}: moved twice`);
+    checkSession(src, to, session);
+
+    if (to === gallery) {
+      if (!session || str(entry.line, 'session') === session) throw new Error(`${src}: already in ${gallery}`);
+      if (!order.includes(src)) throw new Error(`${src}: a change of session keeps the photo in order`);
+      retagged.set(src, tagLine(entry.line, session));
+      continue;
+    }
     if (order.includes(src)) throw new Error(`${src}: both kept and moved`);
-    if (claimed.has(src)) throw new Error(`${src}: moved twice`);
     claimed.add(src);
 
     const toSrc = retarget(src, gallery, to);
@@ -315,7 +348,7 @@ export async function saveGallery(gallery, order, moves = []) {
         throw new Error(`${rel} is missing on disk`);
       }
     }
-    planned.push({ entry, to, fromSrc: src, toSrc });
+    planned.push({ entry, to, session, fromSrc: src, toSrc });
   }
 
   const ordered = new Set();
@@ -371,9 +404,15 @@ export async function saveGallery(gallery, order, moves = []) {
 
   for (const [target, plans] of byTarget) {
     const t = targets.get(target);
-    const appended = plans.map((plan) => rewriteLine(plan.entry.line, plan.fromSrc, plan.toSrc));
+    const appended = plans.map((plan) => rewriteLine(plan.entry.line, plan.fromSrc, plan.toSrc, plan.session));
     const lines = [...t.head, ...t.entries.map((e) => e.line), ...appended, ...t.tail];
     await writeFile(t.file, lines.join('\n'), 'utf8');
+  }
+
+  // --- retag in place, so the rewrite below reads the new lines ---
+  if (retagged.size) {
+    const lines = source.entries.map((e) => retagged.get(e.src) ?? e.line);
+    await writeFile(source.file, [...source.head, ...lines, ...source.tail].join('\n'), 'utf8');
   }
 
   // --- rewrite the source manifest without the moved entries ---
@@ -398,6 +437,7 @@ export async function saveGallery(gallery, order, moves = []) {
     removed: removedSrcs.length,
     removedSrcs,
     moved: planned.map((plan) => ({ from: plan.fromSrc, to: plan.toSrc, gallery: plan.to })),
+    retagged: [...retagged.keys()],
     home: { renamed: renamedPicks, dropped },
   };
 }

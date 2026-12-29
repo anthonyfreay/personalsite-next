@@ -14,6 +14,7 @@ import { images as portraits } from './portraits.js';
 import { images as cars } from './cars.js';
 import { images as places } from './places.js';
 import { images as events } from './events.js';
+import { images as engagement } from './engagement.js';
 import { images as sports } from './sports.js';
 import { picks as homePicks } from './home.js';
 import { galleries } from './registry.js';
@@ -39,11 +40,12 @@ export {
   cars,
   places,
   events,
+  engagement,
   sports,
 };
 
 // Imports must be static for the bundler, so a new gallery needs its line here.
-const manifests = { bw, live, portraits, cars, places, events, sports };
+const manifests = { bw, live, portraits, cars, places, events, sports, engagement };
 
 /** Route path -> image list, for every gallery, listed or not, in registry order. */
 export const galleriesByRoute = Object.fromEntries(

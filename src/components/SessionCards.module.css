@@ -1,0 +1,25 @@
+/*
+  The whole photo, uncropped, unlike the square tiles on /work. Cards stop at
+  450px wide, which is as far as the 675px base file stays sharp enough.
+*/
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+  max-width: 1370px;
+  margin: 0 auto 1rem;
+  padding: 10px;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 999px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

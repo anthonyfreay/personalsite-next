@@ -10,8 +10,9 @@ const modulePath = new URL('../src/lib/galleries/manifest-io.js', import.meta.ur
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gal-'));
 process.chdir(root);
 const io = await import(modulePath);
-// Any two real galleries will do, so removing one cannot break these.
-const [source, target] = io.GALLERIES;
+const { galleries } = await import(new URL('./registry.js', modulePath).href);
+// Any two real galleries without sessions will do, so removing one cannot break these.
+const [source, target] = galleries.filter((gallery) => !gallery.sessions).map((gallery) => gallery.slug);
 const lib = path.join(root, 'src/lib/galleries');
 const read = (f) => fs.readFileSync(path.join(lib, f), 'utf8');
 const home = (...lines) => `export const picks = [\n${lines.join('\n')}\n];\n`;
@@ -94,4 +95,44 @@ test('a gallery cannot be emptied by dropping photos', async () => {
   await assert.rejects(io.saveGallery(source, []), /empty a gallery/);
   await assert.rejects(io.saveGallery(source, [], moveAll.slice(0, 1)), /empty a gallery/);
   untouched(before);
+});
+
+const paired = galleries.find((gallery) => gallery.sessions);
+const [first, second] = paired.sessions.map((session) => session.slug);
+const a = `/${source}/a-${source}.webp`;
+const b = `/${source}/b-${source}.webp`;
+const movedA = `/${paired.slug}/a-${paired.slug}.webp`;
+const moveIn = async (session = first) => {
+  fs.writeFileSync(path.join(lib, 'home.js'), home(`  '${b}',`));
+  await io.saveGallery(source, [b], [{ src: a, to: paired.slug, session }]);
+};
+
+test('a photo moved into a sessions gallery is tagged with its session', async () => {
+  await moveIn();
+  assert.ok(read(`${paired.slug}.js`).includes(`{ src: '${movedA}', alt: 'a', session: '${first}' },`));
+  assert.equal((await io.loadGallery(paired.slug))[0].session, first);
+});
+
+test('a move into a sessions gallery needs a session it has', async () => {
+  fs.writeFileSync(path.join(lib, 'home.js'), home(`  '${b}',`));
+  const before = read(`${source}.js`);
+  await assert.rejects(io.saveGallery(source, [b], [{ src: a, to: paired.slug }]), /needs a session/);
+  await assert.rejects(io.saveGallery(source, [b], [{ src: a, to: paired.slug, session: 'nobody' }]), /needs a session/);
+  await assert.rejects(io.saveGallery(source, [b], [{ src: a, to: target, session: first }]), /has no sessions/);
+  untouched(before);
+});
+
+test('a photo moved out loses its session', async () => {
+  await moveIn();
+  await io.saveGallery(paired.slug, [], [{ src: movedA, to: target }]);
+  assert.ok(!read(`${target}.js`).includes('session:'));
+});
+
+test('changing session keeps the photo in place, with no rename or redirect', async () => {
+  await moveIn();
+  const redirects = read('moved-images.json');
+  await io.saveGallery(paired.slug, [movedA], [{ src: movedA, to: paired.slug, session: second }]);
+  assert.ok(read(`${paired.slug}.js`).includes(`alt: 'a', session: '${second}' },`));
+  assert.ok(fs.existsSync(path.join(root, 'public', movedA)));
+  assert.equal(read('moved-images.json'), redirects);
 });
