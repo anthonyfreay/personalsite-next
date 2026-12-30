@@ -41,7 +41,7 @@ export default async function SessionPage({ params }) {
   const { gallery, session } = await findSession(params);
   const parent = `/${gallery.slug}`;
   const path = `${parent}/${session.slug}`;
-  const images = withHd(session.photos).map((image) => ({ ...image, caption: session.label }));
+  const images = withHd(session.photos);
   const [first] = images;
 
   const jsonLd = siteGraphJsonLd([

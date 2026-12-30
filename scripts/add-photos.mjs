@@ -132,6 +132,10 @@ function readManifest(gallery) {
   return fs.readFileSync(p, 'utf8');
 }
 
+/** The `src` a source file gets in a gallery: its filename is the URL. */
+const srcFor = (gallery, file) =>
+  `/${gallery}/${path.basename(file).replace(SOURCE_EXT, '')}.webp`;
+
 /** Every `src:` already registered, so re-runs are safe. */
 function existingSources(gallery) {
   return new Set(
@@ -332,7 +336,7 @@ function check() {
     const bad = missing.length + orphans.length + untagged.length;
     problems += bad;
     const label = bad === 0 ? c.green('ok') : c.red(`${bad} problem(s)`);
-    console.log(`  /${gallery.padEnd(7)} ${String(entries.length).padStart(3)} entries  ${label}`);
+    console.log(`  /${gallery.padEnd(10)} ${String(entries.length).padStart(3)} entries  ${label}`);
     missing.forEach((f) => console.log(`      ${c.red('missing file')}  ${f}`));
     orphans.forEach((f) => console.log(`      ${c.yellow('unreferenced')}  /${gallery}/${f}`));
     untagged.forEach((f) => console.log(`      ${c.red('wrong session')}  ${f}`));
@@ -351,7 +355,7 @@ function check() {
   const homeBad = dangling.length + duplicates.length;
   problems += homeBad;
   console.log(
-    `  home    ${String(homePicks.length).padStart(3)} picks    ${
+    `  ${'home'.padEnd(11)} ${String(homePicks.length).padStart(3)} picks    ${
       homeBad === 0 ? c.green('ok') : c.red(`${homeBad} problem(s)`)
     }`
   );
@@ -454,13 +458,14 @@ ${c.bold('Galleries')}  ${GALLERIES.join(', ')}
 
   // Checked before anything is written. A replaced photo keeps its session.
   const sessions = findGallery(gallery).sessions?.map((entry) => entry.slug);
-  const isNew = (file) => !already.has(`/${gallery}/${path.basename(file).replace(SOURCE_EXT, '')}.webp`);
+  const isNew = (file) => !already.has(srcFor(gallery, file));
   if (session && !sessions?.includes(session)) {
     fail(sessions ? `Unknown session "${session}". Expected one of: ${sessions.join(', ')}` : `/${gallery} has no sessions`);
   }
   if (sessions && !session && sources.some(isNew)) {
     fail(`/${gallery} needs --session, one of: ${sessions.join(', ')}`);
   }
+
   const entries = [];
   const replaced = [];
   const rejected = [];
@@ -470,7 +475,7 @@ ${c.bold('Galleries')}  ${GALLERIES.join(', ')}
 
   for (const file of sources) {
     const slug = path.basename(file).replace(SOURCE_EXT, '');
-    const src = `/${gallery}/${slug}.webp`;
+    const src = srcFor(gallery, file);
     const isKnown = already.has(src);
 
     if (isKnown && !force) {

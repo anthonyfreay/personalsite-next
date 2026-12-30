@@ -29,9 +29,13 @@ export default async function GalleryPage({ params }) {
   const { label, heading, description, intro, jsonLdName, layout, captionOnHover } = gallery;
   const path = `/${slug}`;
   const images = withHd(galleriesByRoute[path]);
+  const sessions = gallery.sessions && sessionsWithPhotos(gallery, images);
+  // A gallery split into sessions shows only the card photos here; each
+  // session's own page lists the rest.
+  const imagesOnPage = sessions ? sessions.map(({ photos: [cover] }) => cover) : images;
 
   const jsonLd = siteGraphJsonLd([
-    imageGalleryJsonLd({ name: jsonLdName, description, path, images }),
+    imageGalleryJsonLd({ name: jsonLdName, description, path, images: imagesOnPage }),
     breadcrumbJsonLd([
       { name: 'Home', path: '/' },
       { name: 'Work', path: '/work' },
@@ -50,12 +54,12 @@ export default async function GalleryPage({ params }) {
     </>
   );
 
-  if (gallery.sessions) {
+  if (sessions) {
     return (
       <div className="flex flex-col min-h-screen">
         {header}
         <div className="w-full flex-1">
-          <SessionCards path={path} sessions={sessionsWithPhotos(gallery, images)} />
+          <SessionCards path={path} sessions={sessions} />
         </div>
       </div>
     );

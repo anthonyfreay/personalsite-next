@@ -48,9 +48,9 @@ export default function Work() {
       <p className="sr-only">
         The photography portfolio of Anthony Freay, a New York City-based photographer.
         Browse eight collections: live music and concert photography, engagement
-        sessions, candid event coverage, portraits of people, sports photography from football, tennis and
-        cycling, automotive photography, black and white work, and travel and landscape
-        scenes from places around the world.
+        sessions, candid event coverage, portraits of people, sports photography from
+        football, tennis and cycling, automotive photography, black and white work, and
+        travel and landscape scenes from places around the world.
       </p>
       <WorkClient />
     </>

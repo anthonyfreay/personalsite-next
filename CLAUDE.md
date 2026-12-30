@@ -35,7 +35,7 @@ Every viewer is `PhotoLightbox.jsx` (`yet-another-react-lightbox`), so change it
 
 A registry entry with `sessions` (only `engagement`) is split: each manifest entry carries `session`, all photos share one folder, and the order of `sessions` is the card order. A card shows its session's first photo in manifest order, and a session with no photos gets no card or page. Helpers are in `src/lib/galleries/sessions.js`.
 
-`SessionCards` opens the viewer over the cards with `history.pushState`, not a route change: loading the page removed the cards before the viewer was up. `app/[gallery]/[session]/page.jsx` serves only visitors arriving by that address. Closing there goes to the cards; the browser's Back button is left alone.
+`SessionCards` opens the viewer over the cards with `history.pushState`, not a route change: loading the page removed the cards before the viewer was up. It sets the couple's tab title and canonical link itself, because Next does not on a `pushState`. `app/[gallery]/[session]/page.jsx` serves only visitors arriving by that address. Closing there goes to the cards; the browser's Back button is left alone.
 
 ### Image data convention
 

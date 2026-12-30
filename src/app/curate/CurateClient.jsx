@@ -221,7 +221,8 @@ export default function CurateClient({ galleries }) {
       const next = { ...current };
       selected.forEach((src) => {
         // Already there: nothing to send, and any pending send is dropped.
-        if (to === gallery && images.find((image) => image.src === src)?.session === session) delete next[src];
+        const currentSession = images.find((image) => image.src === src)?.session;
+        if (to === gallery && session === currentSession) delete next[src];
         else next[src] = session ? { to, session } : { to };
       });
       return next;
@@ -273,7 +274,10 @@ export default function CurateClient({ galleries }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Failed to save');
-      setImages(kept.map((image) => (outgoing[image.src] ? { ...image, session: outgoing[image.src].session } : image)));
+      setImages(kept.map((image) => {
+        const move = outgoing[image.src];
+        return move ? { ...image, session: move.session } : image;
+      }));
       setBaseline(kept.map((image) => image.src));
       setRemoved(new Set());
       setSelected([]);
@@ -336,9 +340,9 @@ export default function CurateClient({ galleries }) {
 
   // One destination per gallery, or one per session where a gallery has them.
   const destinations = galleries.flatMap((name) => {
-    const { sessions } = findGallery(name);
-    if (!sessions) return name === gallery ? [] : [{ value: name, label: `/${name}` }];
-    return sessions.map(({ slug, label }) => ({ value: `${name}:${slug}`, label: `/${name} → ${label}` }));
+    const { sessions: targets } = findGallery(name);
+    if (!targets) return name === gallery ? [] : [{ value: name, label: `/${name}` }];
+    return targets.map(({ slug, label }) => ({ value: `${name}:${slug}`, label: `/${name} → ${label}` }));
   });
   const sessionLabel = ({ to, session }) =>
     findGallery(to).sessions?.find((entry) => entry.slug === session)?.label;
@@ -350,8 +354,8 @@ export default function CurateClient({ galleries }) {
           <h1 className={styles.title}>Curate</h1>
           <p className={styles.subtitle}>
             Drag to reorder, or select two tiles and swap them. Select any number and
-            send them to another gallery, where they land at the bottom. Click a tile to
-            unregister it. Nothing is written until you save.
+            send them to another gallery, where they land at the bottom, or to another
+            session. Click a tile to unregister it. Nothing is written until you save.
           </p>
         </div>
 
@@ -413,7 +417,7 @@ export default function CurateClient({ galleries }) {
             value=""
             onChange={(event) => sendTo(event.target.value)}
             disabled={selected.length === 0}
-            aria-label={`Send ${selected.length} selected to another gallery`}
+            aria-label={`Send ${selected.length} selected to another gallery or session`}
           >
             <option value="">
               {selected.length ? `Send ${selected.length} to…` : 'Send to…'}
@@ -485,7 +489,10 @@ export default function CurateClient({ galleries }) {
           const index = images.indexOf(image);
           const isRemoved = removed.has(image.src);
           const move = outgoing[image.src];
-          const sendingTo = move && [move.to === gallery ? null : move.to, sessionLabel(move)].filter(Boolean).join(' · ');
+          const sendingTo = move && [
+            move.to === gallery ? '' : move.to,
+            sessionLabel(move),
+          ].filter(Boolean).join(' · ');
           const session = sessionLabel({ to: gallery, session: image.session });
           const position = numbered.indexOf(image);
           const isSelected = selected.includes(image.src);
@@ -552,7 +559,7 @@ export default function CurateClient({ galleries }) {
                 aria-label={
                   isSelected
                     ? `Deselect ${image.alt || image.src}`
-                    : `Select ${image.alt || image.src} to swap`
+                    : `Select ${image.alt || image.src}`
                 }
               >
                 {isSelected ? '✓' : ''}

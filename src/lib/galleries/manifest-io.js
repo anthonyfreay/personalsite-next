@@ -13,7 +13,7 @@
 import { readFile, writeFile, rename, access, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseHome } from './home-file.js';
-import { galleries } from './registry.js';
+import { findGallery, galleries } from './registry.js';
 
 export const GALLERIES = galleries.map((gallery) => gallery.slug);
 
@@ -32,9 +32,8 @@ const manifestPath = (gallery) => path.join(MANIFEST_DIR, `${gallery}.js`);
 
 export const isGallery = (gallery) => GALLERIES.includes(gallery);
 
-/** The session slugs of a gallery split into sessions, otherwise null. */
-const sessionsOf = (slug) =>
-  galleries.find((gallery) => gallery.slug === slug)?.sessions?.map((session) => session.slug) ?? null;
+/** The session slugs of a gallery split into sessions, otherwise undefined. */
+const sessionSlugs = (gallery) => findGallery(gallery)?.sessions?.map((session) => session.slug);
 
 /**
  * Split a manifest into the text before the array, the entry lines, and the
@@ -274,7 +273,7 @@ function rewriteLine(line, fromSrc, toSrc, session) {
 
 /** Throws unless `session` suits the gallery a photo is headed for. */
 function checkSession(src, gallery, session) {
-  const sessions = sessionsOf(gallery);
+  const sessions = sessionSlugs(gallery);
   if (!sessions && session) throw new Error(`${src}: /${gallery} has no sessions`);
   if (sessions && !sessions.includes(session)) {
     throw new Error(`${src}: /${gallery} needs a session, one of ${sessions.join(', ')}`);

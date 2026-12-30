@@ -1,9 +1,35 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 import styles from './PhotoLightbox.module.css';
+
+/*
+  A photo with its label, a caption or a count, printed on it. It replaces the
+  default image slide because the label has to sit inside the white frame, and
+  the default slide gives no element sized to the photo: the image is
+  letterboxed inside a full-viewport container.
+
+  The frame shrink-wraps the image, which is capped at the slide rect the
+  same way the default slide caps it - so no upscaling past the file's own
+  size. It must not depend on manifest width/height: most /live entries
+  predate those fields, and gating on them left most photos unlabelled.
+*/
+const renderLabelledSlide = ({ slide, rect }) => {
+  const label = slide.caption ?? slide.alt;
+  if (!label) return undefined;
+  return (
+    <div
+      className={styles.frame}
+      style={{ '--slide-w': `${rect.width}px`, '--slide-h': `${rect.height}px` }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- lightbox HD file, optimizer is off */}
+      <img src={slide.src} alt={slide.alt} draggable={false} />
+      <span className={styles.caption} aria-hidden="true">{label}</span>
+    </div>
+  );
+};
 
 /**
  * The full-screen viewer every gallery opens.
@@ -30,30 +56,14 @@ export default function PhotoLightbox({
     [images, counter]
   );
 
-  /*
-    It replaces the default image slide because the caption has to sit inside
-    the white frame, and the default slide gives no element sized to the
-    photo: the image is letterboxed inside a full-viewport container.
-
-    The frame shrink-wraps the image, which is capped at the slide rect the
-    same way the default slide caps it - so no upscaling past the file's own
-    size. It must not depend on manifest width/height: most /live entries
-    predate those fields, and gating on them left most photos unlabelled.
-  */
-  const renderSlide = useCallback(({ slide, rect }) => {
-    const label = slide.caption ?? slide.alt;
-    if (!label) return undefined;
-    return (
-      <div
-        className={styles.frame}
-        style={{ '--slide-w': `${rect.width}px`, '--slide-h': `${rect.height}px` }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- lightbox HD file, optimizer is off */}
-        <img src={slide.src} alt={slide.alt} draggable={false} />
-        <span className={styles.caption} aria-hidden="true">{label}</span>
-      </div>
-    );
-  }, []);
+  // The library calls close once per Escape or click, even while it is already
+  // fading out, and a caller may step back in history each time.
+  const closed = useRef(false);
+  const closeOnce = useCallback(() => {
+    if (closed.current) return;
+    closed.current = true;
+    onClose();
+  }, [onClose]);
 
   return (
     <Lightbox
@@ -61,10 +71,10 @@ export default function PhotoLightbox({
       open
       index={index}
       controller={{ closeOnBackdropClick: true }}
-      close={onClose}
+      close={closeOnce}
       className={styles.lightbox}
       animation={{ swipe: 300 }}
-      render={captioned || counter ? { slide: renderSlide } : undefined}
+      render={captioned || counter ? { slide: renderLabelledSlide } : undefined}
     />
   );
 }

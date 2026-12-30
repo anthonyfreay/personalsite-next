@@ -15,10 +15,10 @@
 }
 
 /*
-  Lightbox caption (on galleries with captionOnHover). The frame shrink-wraps
-  the image; the image is capped at the slide rect (passed in as --slide-w/-h)
-  less its white border, so border and all it fits the way the default slide
-  does. The caption is inset by the border width to sit on the photo, not the
+  A photo with a caption (captionOnHover galleries) or a count (sessions)
+  printed on it. The frame shrink-wraps the image; the image is capped at the
+  slide rect (passed in as --slide-w/-h) less its white border, so border and
+  all it fits the way the default slide does. The caption is inset by the border width to sit on the photo, not the
   frame. Same type and gradient as the grid's hover caption, but always visible.
 */
 .frame {
