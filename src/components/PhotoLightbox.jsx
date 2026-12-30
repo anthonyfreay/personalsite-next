@@ -115,7 +115,8 @@ export default function PhotoLightbox({
       controller={{ closeOnBackdropClick: true }}
       close={closeOnce}
       className={styles.lightbox}
-      animation={{ swipe: 300 }}
+      // A swipe slides; a tap, arrow or key changes the photo at once.
+      animation={{ swipe: 300, navigation: 0 }}
       render={{
         iconPrev: renderPreviousArrow,
         iconNext: renderNextArrow,
