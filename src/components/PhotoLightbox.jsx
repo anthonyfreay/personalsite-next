@@ -31,6 +31,10 @@ const renderLabelledSlide = ({ slide, rect }) => {
   );
 };
 
+// The home carousel's arrows, in place of the library's chevrons.
+const renderPreviousArrow = () => <span aria-hidden="true">&larr;</span>;
+const renderNextArrow = () => <span aria-hidden="true">&rarr;</span>;
+
 /**
  * The full-screen viewer every gallery opens.
  *
@@ -74,7 +78,11 @@ export default function PhotoLightbox({
       close={closeOnce}
       className={styles.lightbox}
       animation={{ swipe: 300 }}
-      render={captioned || counter ? { slide: renderLabelledSlide } : undefined}
+      render={{
+        iconPrev: renderPreviousArrow,
+        iconNext: renderNextArrow,
+        slide: captioned || counter ? renderLabelledSlide : undefined,
+      }}
     />
   );
 }

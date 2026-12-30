@@ -15,6 +15,44 @@
 }
 
 /*
+  Arrows as on the home carousel (HomeCarousel.module.css), white for the dark
+  backdrop, and like them only on landscape screens with a mouse. Elsewhere
+  photos are swiped.
+*/
+.lightbox :global(.yarl__navigation_prev),
+.lightbox :global(.yarl__navigation_next) {
+  display: none;
+}
+
+@media (hover: hover) and (orientation: landscape) {
+  .lightbox :global(.yarl__navigation_prev),
+  .lightbox :global(.yarl__navigation_next) {
+    display: block;
+    padding: 1rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #fff;
+    opacity: 0.6;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .lightbox :global(.yarl__navigation_prev:hover),
+  .lightbox :global(.yarl__navigation_prev:focus-visible),
+  .lightbox :global(.yarl__navigation_next:hover),
+  .lightbox :global(.yarl__navigation_next:focus-visible) {
+    opacity: 1;
+  }
+
+  .lightbox :global(.yarl__navigation_prev) {
+    left: 1rem;
+  }
+
+  .lightbox :global(.yarl__navigation_next) {
+    right: 1rem;
+  }
+}
+
+/*
   A photo with a caption (captionOnHover galleries) or a count (sessions)
   printed on it. The frame shrink-wraps the image; the image is capped at the
   slide rect (passed in as --slide-w/-h) less its white border, so border and
