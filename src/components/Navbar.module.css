@@ -47,7 +47,8 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 7rem;
+  /* Narrower where the name leaves less than 7rem each. */
+  width: min(7rem, (100vw - 327px) / 2);
   height: 2.75rem;
   font-weight: 400;
   font-style: italic;
@@ -513,5 +514,17 @@
 
   .homeEnterButton {
     width: min(4rem, 100vw - 271px);
+  }
+}
+
+/* Cover screens of folding phones: the name gives way so Enter stays usable. */
+@media only screen and (max-width: 319px) {
+  .brand,
+  .homeBrand {
+    font-size: 1.4rem;
+  }
+
+  .homeEnterButton {
+    width: 4rem;
   }
 }

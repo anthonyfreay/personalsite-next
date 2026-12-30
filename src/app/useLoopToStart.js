@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { isAtEnd, isForwardSwipe, wheelTravel } from './loop-gesture';
+import { isPortraitViewport, prefersReducedMotion } from './viewport';
 
 // Matches the .track fade in HomeCarousel.module.css.
 const FADE_MS = 250;
 const WHEEL_GESTURE_GAP_MS = 200;
 const WHEEL_PIXELS = 40;
-
-const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').matches;
 
 const isStripAtEnd = (track) =>
   isPortraitViewport()
@@ -41,7 +40,7 @@ export default function useLoopToStart(trackRef, onRestart) {
 
     // Ends any momentum or bounce, which would otherwise carry on after the jump.
     track.style.overflow = 'hidden';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       jump();
       return;
     }
@@ -60,12 +59,15 @@ export default function useLoopToStart(trackRef, onRestart) {
     let touch = null;
     let lastWheelAt = 0;
     let wheeled = null;
+    let swallowing = false;
 
     const onTouchStart = (event) => {
       // A second finger means a pinch, not a swipe.
       const [finger] = event.touches;
+      // Zoomed in, a drag is looking around the photo, not swiping on.
+      const zoomed = window.visualViewport?.scale > 1.01;
       touch =
-        event.touches.length === 1 && isStripAtEnd(track)
+        event.touches.length === 1 && !zoomed && isStripAtEnd(track)
           ? { x: finger.clientX, y: finger.clientY }
           : null;
     };
@@ -80,8 +82,14 @@ export default function useLoopToStart(trackRef, onRestart) {
       if (event.ctrlKey) return;
       if (event.timeStamp - lastWheelAt > WHEEL_GESTURE_GAP_MS) {
         wheeled = isStripAtEnd(track) ? 0 : null;
+        swallowing = false;
       }
       lastWheelAt = event.timeStamp;
+      // A trackpad's momentum outlasts the jump and would scroll on from the start.
+      if (swallowing || restarting.current) {
+        event.preventDefault();
+        return;
+      }
       if (wheeled === null) return;
       wheeled += wheelTravel({
         portrait: isPortraitViewport(),
@@ -90,18 +98,20 @@ export default function useLoopToStart(trackRef, onRestart) {
       });
       if (wheeled < WHEEL_PIXELS) return;
       wheeled = null;
+      swallowing = true;
+      event.preventDefault();
       restart();
     };
 
-    const listeners = { touchstart: onTouchStart, touchend: onTouchEnd, wheel: onWheel };
-    Object.entries(listeners).forEach(([type, listener]) =>
-      track.addEventListener(type, listener, { passive: true })
-    );
+    track.addEventListener('touchstart', onTouchStart, { passive: true });
+    track.addEventListener('touchend', onTouchEnd, { passive: true });
+    // Capture, so it runs before the carousel's own wheel mapping.
+    track.addEventListener('wheel', onWheel, { capture: true, passive: false });
     return () => {
       clearTimeout(fadeTimer.current);
-      Object.entries(listeners).forEach(([type, listener]) =>
-        track.removeEventListener(type, listener)
-      );
+      track.removeEventListener('touchstart', onTouchStart);
+      track.removeEventListener('touchend', onTouchEnd);
+      track.removeEventListener('wheel', onWheel, { capture: true });
     };
   }, [trackRef, restart]);
 

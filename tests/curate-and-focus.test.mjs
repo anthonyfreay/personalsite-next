@@ -93,13 +93,13 @@ test('an arrow has nothing to do only at its own end of the strip', () => {
 
 // Phones: resizing and shifting could not be kept steady on iOS.
 test('a fade-only strip dims frames away from focus without moving or resizing them', () => {
-  const c = { ...context([538, 538, 538, 538], true), fadeOnly: true };
-  for (let scroll = 0; scroll <= c.maxScroll; scroll += 37) {
-    for (const { scale, shift } of focusAt(scroll, c)) {
+  const strip = { ...context([538, 538, 538, 538], true), fadeOnly: true };
+  for (let scroll = 0; scroll <= strip.maxScroll; scroll += 37) {
+    for (const { scale, shift } of focusAt(scroll, strip)) {
       assert.equal(scale, 1);
       assert.equal(Math.abs(shift), 0);
     }
   }
-  assert.equal(focusAt(0, c)[0].opacity, 1);
-  assert.ok(focusAt(0, c)[1].opacity < 1);
+  assert.equal(focusAt(0, strip)[0].opacity, 1);
+  assert.ok(focusAt(0, strip)[1].opacity < 1);
 });

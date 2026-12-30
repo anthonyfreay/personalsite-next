@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FooterLine } from '@/components/SiteRule';
 import { focusAt, keyframeScrolls, nearestToFocus, stripEnds } from './focus-effect';
 import useLoopToStart from './useLoopToStart';
+import { isPortraitViewport, prefersReducedMotion } from './viewport';
 import styles from './HomeCarousel.module.css';
 
 // Manifest entries without dimensions are portrait: ImageGallery applies the
@@ -81,11 +82,6 @@ const STEP_SETTLE_MS = 150;
 // smooth scroll: taking them all left the strip stalled far behind its target,
 // then racing to it on release.
 const HELD_KEY_STEP_MS = 250;
-
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').matches;
 
 // Phones, tablets and upright windows only fade. Resizing could not be kept
 // steady on iOS: the photo being scrolled to jumped, slid or shook.
@@ -208,7 +204,7 @@ export default function HomeCarousel({ photos }) {
     // every path out of this effect, or they would stay hidden.
     const markReady = () => { track.dataset.ready = 'true'; };
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       markReady();
       return undefined;
     }
@@ -312,7 +308,8 @@ export default function HomeCarousel({ photos }) {
     let remapGesture = false;
     const onWheel = (event) => {
       // Trackpad pinch and Ctrl+wheel arrive as wheel events and mean zoom.
-      if (event.ctrlKey) return;
+      // Already prevented: the loop back is swallowing the rest of a gesture.
+      if (event.ctrlKey || event.defaultPrevented) return;
       const startsGesture = event.timeStamp - lastWheelAt > GESTURE_GAP_MS;
       lastWheelAt = event.timeStamp;
       if (startsGesture) {
@@ -434,7 +431,7 @@ export default function HomeCarousel({ photos }) {
           className={`${styles.arrow} ${styles.arrowPrevious}`}
           aria-label="Previous photo"
           // Firefox restores a button's enabled state across reloads, which then
-          // disagrees with the server's markup. This stops it; same below.
+          // disagrees with the server's markup. This stops it.
           autoComplete="off"
           onClick={() => step(-1)}
           disabled={atStart}

@@ -64,6 +64,25 @@ function useIgnoreDragClicks() {
   }, []);
 }
 
+// Changing at once lifts the library's own pacing, so a held arrow key raced.
+const HELD_KEY_STEP_MS = 150;
+
+function usePacedArrowKeys() {
+  useEffect(() => {
+    let lastAt = 0;
+    const onKeyDown = (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.repeat && event.timeStamp - lastAt < HELD_KEY_STEP_MS) {
+        event.stopPropagation();
+        return;
+      }
+      lastAt = event.timeStamp;
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, []);
+}
+
 /**
  * The full-screen viewer every gallery opens.
  *
@@ -99,6 +118,7 @@ export default function PhotoLightbox({
   }, [onClose]);
 
   useIgnoreDragClicks();
+  usePacedArrowKeys();
 
   // The tap areas are sized from the photo on show (see the stylesheet), whose
   // shape manifests leave out for the 1080x1620 portrait default.
