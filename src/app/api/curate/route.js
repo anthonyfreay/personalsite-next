@@ -1,6 +1,6 @@
 // Dev-only endpoint behind the /curate UI.
 //
-// GET  ?gallery=live   -> that gallery's entries in render order
+// GET  ?gallery=live-music   -> that gallery's entries in render order
 // POST { gallery, order, moves } -> rewrite the manifest to that order, and
 //                                   apply `moves` ([{src, to, session?}])
 //

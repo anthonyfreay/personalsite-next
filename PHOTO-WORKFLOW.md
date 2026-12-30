@@ -309,7 +309,8 @@ because that marks the large copy the script writes.
 **Arrange** in `/curate`: pick `/engagement`, then the couple. Number 1 is the
 card photo. **Send to** moves a photo to another couple or another gallery.
 Cutting a photo leaves its two files in `public/engagement/`; delete them, or
-`--check` fails.
+`--check` fails. If the photo had been moved from another gallery, also delete
+its entry in `moved-images.json`, or `npm test` fails.
 
 **Add a couple:** add `{ slug, label }` to `sessions`, then add their photos.
 For a link preview, make a card (three photos of theirs, see

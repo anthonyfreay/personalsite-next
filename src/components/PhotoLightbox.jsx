@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 import styles from './PhotoLightbox.module.css';
@@ -34,6 +34,35 @@ const renderLabelledSlide = ({ slide, rect }) => {
 // The home carousel's arrows, in place of the library's chevrons.
 const renderPreviousArrow = () => <span aria-hidden="true">&larr;</span>;
 const renderNextArrow = () => <span aria-hidden="true">&rarr;</span>;
+
+// Further than a finger or mouse wanders during a tap.
+const DRAG_PIXELS = 10;
+
+/*
+  A swipe that starts and ends on the same button also arrives as a click on
+  it, which moved two photos. Such clicks are stopped before the button hears
+  them. Keyboard and screen reader clicks (detail 0) always count.
+*/
+function useIgnoreDragClicks() {
+  useEffect(() => {
+    let startX = 0;
+    const onPointerDown = (event) => {
+      startX = event.clientX;
+    };
+    const onClick = (event) => {
+      if (event.detail === 0 || Math.abs(event.clientX - startX) <= DRAG_PIXELS) return;
+      if (event.target.closest('.yarl__navigation_prev, .yarl__navigation_next')) {
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, []);
+}
 
 /**
  * The full-screen viewer every gallery opens.
@@ -69,8 +98,17 @@ export default function PhotoLightbox({
     onClose();
   }, [onClose]);
 
+  useIgnoreDragClicks();
+
+  // The tap areas are sized from the photo on show (see the stylesheet), whose
+  // shape manifests leave out for the 1080x1620 portrait default.
+  const [viewed, setViewed] = useState(index);
+  const { width = 1080, height = 1620 } = images[viewed] ?? {};
+
   return (
     <Lightbox
+      on={{ view: ({ index: position }) => setViewed(position) }}
+      styles={{ root: { '--ratio': width / height, '--natural': `${width}px` } }}
       slides={slides}
       open
       index={index}

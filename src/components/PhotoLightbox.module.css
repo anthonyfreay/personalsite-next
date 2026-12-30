@@ -15,39 +15,68 @@
 }
 
 /*
-  Arrows as on the home carousel (HomeCarousel.module.css), white for the dark
-  backdrop, and like them only on landscape screens with a mouse. Elsewhere
-  photos are swiped.
+  Previous and Next are the library's buttons in two forms.
+
+  Landscape screens with a mouse get the home carousel's arrows
+  (HomeCarousel.module.css), white for the dark backdrop.
+
+  Elsewhere the buttons are invisible and each covers half of the photo, to be
+  tapped. They stay real buttons so screen readers, which take swipes for
+  themselves, can still move between photos. The photo's box is worked out from
+  its shape: centred, inside the library's 16px slide padding, never upscaled.
 */
 .lightbox :global(.yarl__navigation_prev),
 .lightbox :global(.yarl__navigation_next) {
-  display: none;
+  --photo-width: min(100vw - 32px, (100dvh - 32px) * var(--ratio), var(--natural));
+  width: calc(var(--photo-width) / 2);
+  height: calc(var(--photo-width) / var(--ratio));
+  padding: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  opacity: 0;
+}
+
+.lightbox :global(.yarl__navigation_prev) {
+  left: auto;
+  right: 50%;
+}
+
+.lightbox :global(.yarl__navigation_next) {
+  left: 50%;
+  right: auto;
+}
+
+/* A keyboard user has to see where the focus is. */
+.lightbox :global(.yarl__navigation_prev:focus-visible),
+.lightbox :global(.yarl__navigation_next:focus-visible) {
+  opacity: 1;
 }
 
 @media (hover: hover) and (orientation: landscape) {
   .lightbox :global(.yarl__navigation_prev),
   .lightbox :global(.yarl__navigation_next) {
-    display: block;
+    width: auto;
+    height: auto;
     padding: 1rem;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: #fff;
     opacity: 0.6;
+    /* Holds the arrows against a pale photo underneath them. */
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.7));
     transition: opacity 0.3s ease-out;
   }
 
   .lightbox :global(.yarl__navigation_prev:hover),
-  .lightbox :global(.yarl__navigation_prev:focus-visible),
-  .lightbox :global(.yarl__navigation_next:hover),
-  .lightbox :global(.yarl__navigation_next:focus-visible) {
+  .lightbox :global(.yarl__navigation_next:hover) {
     opacity: 1;
   }
 
   .lightbox :global(.yarl__navigation_prev) {
     left: 1rem;
+    right: auto;
   }
 
   .lightbox :global(.yarl__navigation_next) {
+    left: auto;
     right: 1rem;
   }
 }
