@@ -20,7 +20,8 @@ import styles from './Curate.module.css';
  * positions: dragging is the wrong tool for trading photos that are screens
  * apart, since it means hauling one tile the whole way and displacing
  * everything in between. Send moves any number to another gallery, appending
- * them to the bottom of it.
+ * them to the bottom of it. In a gallery split into sessions it also sets the
+ * session, including a change from one session to another.
  *
  * A send is staged, like a removal: the tiles mark as outgoing and stay
  * reversible until Save, which writes both manifests in one request. Nothing
@@ -66,11 +67,14 @@ export default function CurateClient({ galleries }) {
   const [status, setStatus] = useState({ state: 'loading' });
   const [compact, setCompact] = useState(false);
   const [hideRemoved, setHideRemoved] = useState(false);
-  // At most two, and the tiles enforce it: with two picked, every other
-  // selector is disabled rather than quietly displacing one of them.
+  // Any number, for Send. Swap enables itself at exactly two.
   const [selected, setSelected] = useState([]);
-  // src -> target gallery, for tiles staged to move out on the next Save.
+  // src -> { to, session? }, for tiles staged to move on the next Save. A `to`
+  // of this gallery is a change of session: the photo stays where it is.
   const [outgoing, setOutgoing] = useState({});
+  // The one session on screen in a gallery split into them; '' shows them all.
+  // Only what is shown changes: Save still writes the whole gallery.
+  const [sessionShown, setSessionShown] = useState('');
 
   /*
     The site navbar is sticky at top: 0, so the toolbar has to start below it.
@@ -130,20 +134,29 @@ export default function CurateClient({ galleries }) {
     setReloads((n) => n + 1);
   }, []);
 
+  // Clears the selection, so Send and Swap never act on a tile out of sight.
+  const showSession = useCallback((session) => {
+    setSessionShown(session);
+    setSelected([]);
+  }, []);
+
   const selectGallery = useCallback((name) => {
     setStatus({ state: 'loading' });
+    setSessionShown('');
     setGallery(name);
   }, []);
 
-  // An outgoing tile is neither kept nor removed: it leaves this gallery for
-  // another one, so it is excluded from `order` and sent under `moves`.
+  // A tile leaving for another gallery is neither kept nor removed, so it is
+  // excluded from `order` and sent under `moves`. A change of session stays.
   const kept = useMemo(
-    () => images.filter((image) => !removed.has(image.src) && !outgoing[image.src]),
-    [images, removed, outgoing],
+    () => images.filter(
+      (image) => !removed.has(image.src) && (outgoing[image.src]?.to ?? gallery) === gallery,
+    ),
+    [images, removed, outgoing, gallery],
   );
 
   const moves = useMemo(
-    () => Object.entries(outgoing).map(([src, to]) => ({ src, to })),
+    () => Object.entries(outgoing).map(([src, move]) => ({ src, ...move })),
     [outgoing],
   );
 
@@ -203,9 +216,15 @@ export default function CurateClient({ galleries }) {
   */
   const sendTo = useCallback((target) => {
     if (!target || selected.length === 0) return;
+    const [to, session] = target.split(':');
     setOutgoing((current) => {
       const next = { ...current };
-      selected.forEach((src) => { next[src] = target; });
+      selected.forEach((src) => {
+        // Already there: nothing to send, and any pending send is dropped.
+        const currentSession = images.find((image) => image.src === src)?.session;
+        if (to === gallery && session === currentSession) delete next[src];
+        else next[src] = session ? { to, session } : { to };
+      });
       return next;
     });
     setRemoved((current) => {
@@ -214,7 +233,7 @@ export default function CurateClient({ galleries }) {
       return next;
     });
     setSelected([]);
-  }, [selected]);
+  }, [selected, gallery, images]);
 
   const cancelSend = useCallback((src) => {
     setOutgoing((current) => {
@@ -255,7 +274,10 @@ export default function CurateClient({ galleries }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? 'Failed to save');
-      setImages(kept);
+      setImages(kept.map((image) => {
+        const move = outgoing[image.src];
+        return move ? { ...image, session: move.session } : image;
+      }));
       setBaseline(kept.map((image) => image.src));
       setRemoved(new Set());
       setSelected([]);
@@ -263,6 +285,7 @@ export default function CurateClient({ galleries }) {
       const sent = data.moved?.length
         ? `, ${data.moved.length} sent to ${[...new Set(data.moved.map((m) => `/${m.gallery}`))].join(', ')}`
         : '';
+      const retagged = data.retagged?.length ? `, ${data.retagged.length} changed session` : '';
       // home.js points at photos by src and was kept in step with this save.
       const home =
         data.home?.renamed || data.home?.dropped
@@ -270,12 +293,12 @@ export default function CurateClient({ galleries }) {
           : '';
       setStatus({
         state: 'saved',
-        message: `${data.kept} kept, ${data.removed} unregistered${sent}${home}`,
+        message: `${data.kept} kept, ${data.removed} unregistered${sent}${retagged}${home}`,
       });
     } catch (error) {
       setStatus({ state: 'error', message: error.message });
     }
-  }, [gallery, kept, moves]);
+  }, [gallery, kept, moves, outgoing]);
 
   const layout = LAYOUT[gallery];
   const layoutStyles = layout === 'masonry' ? masonryStyles : gridStyles;
@@ -309,7 +332,20 @@ export default function CurateClient({ galleries }) {
         options.spanWideOnMobile ? masonryStyles.alignedMobile : '',
       ].filter(Boolean).join(' ');
 
-  const visible = hideRemoved ? kept : images;
+  const inSession = (image) => !sessionShown || image.session === sessionShown;
+  const visible = (hideRemoved ? kept : images).filter(inSession);
+  // Numbering follows what is shown, so 1 in a session is its card photo.
+  const numbered = kept.filter(inSession);
+  const { sessions } = findGallery(gallery);
+
+  // One destination per gallery, or one per session where a gallery has them.
+  const destinations = galleries.flatMap((name) => {
+    const { sessions: targets } = findGallery(name);
+    if (!targets) return name === gallery ? [] : [{ value: name, label: `/${name}` }];
+    return targets.map(({ slug, label }) => ({ value: `${name}:${slug}`, label: `/${name} → ${label}` }));
+  });
+  const sessionLabel = ({ to, session }) =>
+    findGallery(to).sessions?.find((entry) => entry.slug === session)?.label;
 
   return (
     <main className={styles.page}>
@@ -318,8 +354,8 @@ export default function CurateClient({ galleries }) {
           <h1 className={styles.title}>Curate</h1>
           <p className={styles.subtitle}>
             Drag to reorder, or select two tiles and swap them. Select any number and
-            send them to another gallery, where they land at the bottom. Click a tile to
-            unregister it. Nothing is written until you save.
+            send them to another gallery, where they land at the bottom, or to another
+            session. Click a tile to unregister it. Nothing is written until you save.
           </p>
         </div>
 
@@ -347,6 +383,22 @@ export default function CurateClient({ galleries }) {
             ))}
           </select>
 
+          {sessions && (
+            <select
+              className={styles.select}
+              value={sessionShown}
+              onChange={(event) => showSession(event.target.value)}
+              aria-label="Session"
+            >
+              <option value="">All sessions</option>
+              {sessions.map(({ slug, label }) => (
+                <option key={slug} value={slug}>
+                  {label} ({kept.filter((image) => image.session === slug).length})
+                </option>
+              ))}
+            </select>
+          )}
+
           <button
             type="button"
             className={styles.reset}
@@ -365,19 +417,17 @@ export default function CurateClient({ galleries }) {
             value=""
             onChange={(event) => sendTo(event.target.value)}
             disabled={selected.length === 0}
-            aria-label={`Send ${selected.length} selected to another gallery`}
+            aria-label={`Send ${selected.length} selected to another gallery or session`}
           >
             <option value="">
               {selected.length ? `Send ${selected.length} to…` : 'Send to…'}
             </option>
-            {galleries
-              .filter((name) => name !== gallery)
-              .map((name) => (
-                <option key={name} value={name}>
-                  /{name}
-                  {findGallery(name)?.listed === false && ' (unlisted)'}
-                </option>
-              ))}
+            {destinations.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+                {findGallery(value.split(':')[0]).listed === false && ' (unlisted)'}
+              </option>
+            ))}
           </select>
 
           <button
@@ -438,11 +488,14 @@ export default function CurateClient({ galleries }) {
         {visible.map((image) => {
           const index = images.indexOf(image);
           const isRemoved = removed.has(image.src);
-          const sendingTo = outgoing[image.src];
-          const position = kept.indexOf(image);
+          const move = outgoing[image.src];
+          const sendingTo = move && [
+            move.to === gallery ? '' : move.to,
+            sessionLabel(move),
+          ].filter(Boolean).join(' · ');
+          const session = sessionLabel({ to: gallery, session: image.session });
+          const position = numbered.indexOf(image);
           const isSelected = selected.includes(image.src);
-          // Deselecting stays available, or a full pair would be a dead end.
-          const selectable = isSelected || selected.length < 2;
 
           return (
             <div
@@ -503,11 +556,10 @@ export default function CurateClient({ galleries }) {
                 className={styles.selectBox}
                 onClick={() => toggleSelected(image.src)}
                 aria-pressed={isSelected}
-                disabled={!selectable}
                 aria-label={
                   isSelected
                     ? `Deselect ${image.alt || image.src}`
-                    : `Select ${image.alt || image.src} to swap`
+                    : `Select ${image.alt || image.src}`
                 }
               >
                 {isSelected ? '✓' : ''}
@@ -518,7 +570,9 @@ export default function CurateClient({ galleries }) {
                 badge names where it is going instead of a number.
               */}
               <span className={styles.badge}>
-                {sendingTo ? `→ ${sendingTo}` : isRemoved ? '—' : position + 1}
+                {sendingTo
+                  ? `→ ${sendingTo}`
+                  : isRemoved ? '—' : [position + 1, session].filter(Boolean).join(' · ')}
               </span>
               {/*
                 The alt text is what is being edited, so it is what is shown.

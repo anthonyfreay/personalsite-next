@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useCallback, useMemo, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import GalleryImage from './GalleryImage';
-import Lightbox from 'yet-another-react-lightbox';
-import 'yet-another-react-lightbox/styles.css';
+import PhotoLightbox from './PhotoLightbox';
 import styles from './MasonryImageGallery.module.css';
 
 const MasonryImageGallery = memo(({ images = [], spanWideOnMobile = false }) => {
@@ -18,13 +17,6 @@ const MasonryImageGallery = memo(({ images = [], spanWideOnMobile = false }) => 
   const closeLightbox = useCallback(() => {
     setLightboxOpen(false);
   }, []);
-
-  // Memoised: this maps the full gallery (up to 56 items) and previously ran
-  // on every render, including every lightbox open/close.
-  const lightboxImages = useMemo(
-    () => images.map((image) => ({ ...image, src: image.hdSrc })),
-    [images]
-  );
 
   return (
     <div>
@@ -64,17 +56,11 @@ const MasonryImageGallery = memo(({ images = [], spanWideOnMobile = false }) => 
       </div>
 
       {lightboxOpen && (
-        <div>
-          <Lightbox
-            slides={lightboxImages}
-            open={lightboxOpen}
-            index={activeImage}
-            controller={{ closeOnBackdropClick: true }}
-            close={closeLightbox}
-            className={styles.lightbox}
-            animation={{ swipe: 0 }}
-          />
-        </div>
+        <PhotoLightbox
+          images={images}
+          index={activeImage}
+          onClose={closeLightbox}
+        />
       )}
     </div>
   );

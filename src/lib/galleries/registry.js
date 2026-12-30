@@ -6,13 +6,14 @@
  * label   menu and heading name        name    tab and link-preview title
  * layout  set by hand, on purpose: adding a photo must not change a page's look
  * listed  false keeps the page live but leaves it out of every menu and search
+ * sessions  optional: splits the gallery into cards, one page each (sessions.js)
  *
  * Plain data with no imports, so Node scripts and client components can both
  * load it.
  */
 export const galleries = [
   {
-    slug: 'live',
+    slug: 'live-music',
     label: 'Live Music',
     name: 'Live Music',
     heading: 'Concert Photography',
@@ -22,8 +23,29 @@ export const galleries = [
     layout: 'grid',
     captionOnHover: true,
     listed: true,
-    cover: { image: '/live/A7400474-live.webp', alt: 'Live music and concert photography' },
-    ogImage: '/covers/live_og.jpg',
+    cover: { image: '/live-music/A7400474-live-music.webp', alt: 'Live music and concert photography' },
+    ogImage: '/covers/live-music_og.jpg',
+  },
+  {
+    slug: 'engagement',
+    label: 'Engagement',
+    name: 'Engagement',
+    heading: 'Engagement Photography',
+    description: 'Engagement photography by Anthony Freay. Couples photographed in and around New York City.',
+    intro: 'Engagement photography by Anthony Freay, a New York City-based photographer. These sessions follow couples through city streets, parks and favorite places, capturing relaxed, genuine moments as they celebrate getting engaged.',
+    jsonLdName: 'Engagement Photography by Anthony Freay',
+    layout: 'grid',
+    captionOnHover: false,
+    listed: true,
+    cover: { image: '/engagement/A7400789-engagement.webp', alt: 'Engagement photography' },
+    ogImage: '/covers/engagement_og.jpg',
+    // Card order, newest first.
+    sessions: [
+      { slug: 'brendan-and-theresa', label: 'Brendan & Theresa', ogImage: '/covers/engagement-brendan-and-theresa_og.jpg' },
+      { slug: 'alison-and-ned', label: 'Alison & Ned', ogImage: '/covers/engagement-alison-and-ned_og.jpg' },
+      { slug: 'ike-and-morgan', label: 'Ike & Morgan', ogImage: '/covers/engagement-ike-and-morgan_og.jpg' },
+      { slug: 'natalie-and-michael', label: 'Natalie & Michael', ogImage: '/covers/engagement-natalie-and-michael_og.jpg' },
+    ],
   },
   {
     slug: 'events',
@@ -40,20 +62,6 @@ export const galleries = [
     ogImage: '/covers/events_og.jpg',
   },
   {
-    slug: 'portraits',
-    label: 'Portraits',
-    name: 'Portraits',
-    heading: 'Portrait Photography',
-    description: 'Portraits by Anthony Freay. Capturing candid and lifestyle moments.',
-    intro: 'Portrait and lifestyle photography by Anthony Freay, based in New York City. This gallery features candid and environmental portraits shot across NYC landmarks, studios, parks, and neighborhoods — capturing genuine moments and personality.',
-    jsonLdName: 'Portrait Photography by Anthony Freay',
-    layout: 'grid',
-    captionOnHover: false,
-    listed: true,
-    cover: { image: '/covers/portraits_cover.jpg', alt: 'Portrait and lifestyle photography' },
-    ogImage: '/covers/portraits_og.jpg',
-  },
-  {
     slug: 'sports',
     label: 'Sports',
     name: 'Sports',
@@ -66,6 +74,20 @@ export const galleries = [
     listed: true,
     cover: { image: '/sports/DSC02801-sports.webp', alt: 'Sports photography' },
     ogImage: '/covers/sports_og.jpg',
+  },
+  {
+    slug: 'portraits',
+    label: 'Portraits',
+    name: 'Portraits',
+    heading: 'Portrait Photography',
+    description: 'Portraits by Anthony Freay. Capturing candid and lifestyle moments.',
+    intro: 'Portrait and lifestyle photography by Anthony Freay, based in New York City. This gallery features candid and environmental portraits shot across NYC landmarks, studios, parks, and neighborhoods — capturing genuine moments and personality.',
+    jsonLdName: 'Portrait Photography by Anthony Freay',
+    layout: 'grid',
+    captionOnHover: false,
+    listed: true,
+    cover: { image: '/covers/portraits_cover.jpg', alt: 'Portrait and lifestyle photography' },
+    ogImage: '/covers/portraits_og.jpg',
   },
   {
     slug: 'cars',
@@ -82,20 +104,6 @@ export const galleries = [
     ogImage: '/covers/cars_og.jpg',
   },
   {
-    slug: 'bw',
-    label: 'B & W',
-    name: 'Black & White',
-    heading: 'Black & White Photography',
-    description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
-    intro: 'A collection of black and white photography by Anthony Freay, a NYC-based photographer. These timeless, high-contrast images capture concerts, street scenes, and candid moments across New York City and beyond.',
-    jsonLdName: 'Black & White Photography by Anthony Freay',
-    layout: 'grid',
-    captionOnHover: false,
-    listed: true,
-    cover: { image: '/covers/bw_cover.jpg', alt: 'Black and white photography' },
-    ogImage: '/covers/bw_og.jpg',
-  },
-  {
     slug: 'places',
     label: 'Places',
     name: 'Places',
@@ -108,6 +116,20 @@ export const galleries = [
     listed: true,
     cover: { image: '/places/A7406615-places.webp', alt: 'Travel and landscape photography' },
     ogImage: '/covers/places_og.jpg',
+  },
+  {
+    slug: 'bw',
+    label: 'B & W',
+    name: 'Black & White',
+    heading: 'Black & White Photography',
+    description: 'A collection of black and white photography by Anthony Freay. Rich, timeless, and classic shots.',
+    intro: 'A collection of black and white photography by Anthony Freay, a NYC-based photographer. These timeless, high-contrast images capture concerts, street scenes, and candid moments across New York City and beyond.',
+    jsonLdName: 'Black & White Photography by Anthony Freay',
+    layout: 'grid',
+    captionOnHover: false,
+    listed: true,
+    cover: { image: '/covers/bw_cover.jpg', alt: 'Black and white photography' },
+    ogImage: '/covers/bw_og.jpg',
   },
 ];
 

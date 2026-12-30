@@ -4,20 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 import { galleriesByRoute } from '../src/lib/galleries/index.js';
-import { listedGalleries } from '../src/lib/galleries/registry.js';
+import { galleries } from '../src/lib/galleries/registry.js';
 import { galleryEntryDate } from './gallery-entry-date.mjs';
+import { galleryPages } from './sitemap-pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.join(__dirname, '..');
 
 const SITE_URL = 'https://www.anthonyfreay.com';
 
-const galleryRoutes = listedGalleries().map(({ slug }) => `/${slug}`);
+const pages = galleryPages(galleries, galleriesByRoute);
+const pageAt = new Map(pages.map((page) => [page.route, page]));
 
 const routes = [
   '/',
   '/work',
-  ...galleryRoutes,
+  ...pageAt.keys(),
   '/contact',
   // The PDF, not the /resume shortcut that redirects to it: a sitemap should
   // list the URL that returns 200, or Search Console reports it as "Page with
@@ -29,9 +31,10 @@ const routes = [
 const routeSources = {
   '/': 'src/app/page.jsx',
   '/work': ['src/app/work', 'src/lib/galleries/registry.js'],
-  // One page builds every gallery. :(literal) stops git reading [] as a glob.
+  // One folder builds every gallery and session page. :(literal) stops git
+  // reading [] as a glob.
   ...Object.fromEntries(
-    galleryRoutes.map((route) => [route, ':(literal)src/app/[gallery]'])
+    [...pageAt.keys()].map((route) => [route, ':(literal)src/app/[gallery]'])
   ),
   '/contact': 'src/app/contact',
   '/resume_anthony_freay.pdf': 'public/resume_anthony_freay.pdf',
@@ -40,7 +43,7 @@ const routeSources = {
 // Gallery routes are driven by their manifest, so a change there should move
 // the route's lastmod too.
 const manifestFor = (route) =>
-  galleriesByRoute[route] ? `src/lib/galleries${route}.js` : null;
+  pageAt.has(route) ? `src/lib/galleries/${pageAt.get(route).slug}.js` : null;
 
 // Real last-modified date per route, from the last commit touching its source.
 // A build-date stamp on every URL is a signal Google learns to ignore, so fall
@@ -63,7 +66,7 @@ function getLastMod(route) {
       }
     })
     // A gallery's text lives in its registry block, not in a file of its own.
-    .concat(galleriesByRoute[route] ? galleryEntryDate(route.slice(1), repoRoot) : null)
+    .concat(pageAt.has(route) ? galleryEntryDate(pageAt.get(route).slug, repoRoot) : null)
     .filter(Boolean);
 
   if (!dates.length) return null;
@@ -78,11 +81,11 @@ const escapeXml = (value) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function buildImageEntries(route) {
-  const images = galleriesByRoute[route];
+  const images = pageAt.get(route)?.images;
   if (!images) return '';
   return images
     .map((image) => {
-      // A deliberately empty alt (crowd and atmosphere frames on /live, which
+      // A deliberately empty alt (crowd and atmosphere frames on /live-music, which
       // name no artist) would otherwise emit an empty <image:title>. Omit the
       // element rather than advertising a blank title.
       const title = image.alt
@@ -119,7 +122,7 @@ if (!fs.existsSync(publicDir)) {
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap);
 
 const imageCount = routes.reduce(
-  (total, route) => total + (galleriesByRoute[route]?.length ?? 0),
+  (total, route) => total + (pageAt.get(route)?.images.length ?? 0),
   0
 );
 console.log(

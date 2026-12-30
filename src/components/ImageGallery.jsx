@@ -2,14 +2,13 @@
 
 import { useState, useCallback, memo } from 'react';
 import GalleryImage from './GalleryImage';
-import Lightbox from 'yet-another-react-lightbox';
-import 'yet-another-react-lightbox/styles.css';
+import PhotoLightbox from './PhotoLightbox';
 import styles from './ImageGallery.module.css';
 
 /**
  * @param images        manifest entries, already run through withHd()
  * @param captionOnHover  reveal each image's alt text on hover. Opt-in, because
- *   it only makes sense where the alt names a subject (e.g. /live names the
+ *   it only makes sense where the alt names a subject (e.g. /live-music names the
  *   artist). Hover-capable pointers only - see the media query in the CSS.
  */
 const ImageGallery = memo(({ images, captionOnHover = false }) => {
@@ -25,38 +24,6 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
     setLightboxOpen(false);
   }, []);
 
-  const lightboxImages = images.map(image => ({
-    ...image,
-    src: image.hdSrc
-  }));
-
-  /*
-    With captions on, the lightbox repeats the hover label on the open photo -
-    on every device, since it is the only place a touch visitor sees the name.
-    It replaces the default image slide because the caption has to sit inside
-    the white frame, and the default slide gives no element sized to the
-    photo: the image is letterboxed inside a full-viewport container.
-
-    The frame shrink-wraps the image, which is capped at the slide rect the
-    same way the default slide caps it - so no upscaling past the file's own
-    size. It must not depend on manifest width/height: most /live entries
-    predate those fields, and gating on them left most photos unlabelled.
-  */
-  const renderSlide = useCallback(({ slide, rect }) => {
-    const label = slide.caption ?? slide.alt;
-    if (!label) return undefined;
-    return (
-      <div
-        className={styles.lightboxFrame}
-        style={{ '--slide-w': `${rect.width}px`, '--slide-h': `${rect.height}px` }}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- lightbox HD file, optimizer is off */}
-        <img src={slide.src} alt={slide.alt} draggable={false} />
-        <span className={styles.lightboxCaption} aria-hidden="true">{label}</span>
-      </div>
-    );
-  }, []);
-
   return (
     <div>
       <div className={styles.gallery}>
@@ -69,7 +36,7 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
             <GalleryImage
               // The 675px base file, not -hd. With the optimizer off there is
               // no downscaling step, so whatever is named here is what every
-              // tile downloads - and -hd would ship 14MB of /live to a phone
+              // tile downloads - and -hd would ship 14MB of /live-music to a phone
               // showing 191px tiles. 675 slightly undershoots a 450 CSS px
               // retina tile; the lightbox still opens the full -hd.
               src={image.src}
@@ -82,7 +49,7 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 450px"
             />
             {/*
-              The hover label and the alt text are different jobs, and on /live
+              The hover label and the alt text are different jobs, and on /live-music
               they stopped wanting the same string: alt describes the frame for
               screen readers and the image sitemap, while the label names the
               subject. They agree for an artist portrait, so `caption` is
@@ -106,18 +73,12 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
       </div>
 
       {lightboxOpen && (
-        <div>
-          <Lightbox
-            slides={lightboxImages}
-            open={lightboxOpen}
-            index={activeImage}
-            controller={{ closeOnBackdropClick: true }}
-            close={closeLightbox}
-            className={styles.lightbox}
-            animation={{ swipe: 0 }}
-            render={captionOnHover ? { slide: renderSlide } : undefined}
-          />
-        </div>
+        <PhotoLightbox
+          images={images}
+          index={activeImage}
+          onClose={closeLightbox}
+          captioned={captionOnHover}
+        />
       )}
     </div>
   );

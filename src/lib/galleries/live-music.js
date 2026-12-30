@@ -1,0 +1,51 @@
+// Single source of truth for the /live-music gallery.
+//
+// Imported by the route page (JSON-LD), the gallery component (rendering) and
+// scripts/generate-sitemap.js (image sitemap entries). Keeping one copy is the
+// point: these lists were previously duplicated across all three, and a drift
+// would have made the structured data advertise images the page never shows.
+
+export const images = [
+  { alt: 'Tyler, the Creator', src: '/live-music/DSC05584-live-music.webp', color: '#080808' },
+  { alt: 'Anik Khan', src: '/live-music/A7206554-live-music.webp', color: '#080808' },
+  { alt: 'Daniel Caesar', src: '/live-music/DSC02184-live-music.webp', color: '#080808' },
+  { alt: 'J Balvin', src: '/live-music/RX709066-Edit-live-music.webp', color: '#080808' },
+  { alt: 'Dancers caught in motion under red light', caption: 'Crowd Work', src: '/live-music/A7400798-live-music.webp', width: 1080, height: 1620, color: '#180808' },
+  { alt: 'Alexa Porat', src: '/live-music/A7400207-Edit-live-music.webp', color: '#080808' },
+  { alt: 'Cautious Clay', src: '/live-music/RX704864-live-music.webp', color: '#080808' },
+  { alt: 'Lizzy McAlpine', src: '/live-music/RX704131-live-music.webp', color: '#080808' },
+  { alt: 'Gracie Abrams', src: '/live-music/RX701806-live-music.webp', color: '#080808' },
+  { alt: 'Dominic Fike', src: '/live-music/DSC03296-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Gracie Abrams', src: '/live-music/RX701741-Enhanced-NR-live-music.webp', color: '#080808' },
+  { alt: 'Tiffany Day', src: '/live-music/A7400474-live-music.webp', color: '#080808' },
+  { alt: 'Tai Verdes', src: '/live-music/RX708483-live-music.webp', color: '#f8f8f8' },
+  { alt: 'Cautious Clay', src: '/live-music/RX704917-live-music.webp', color: '#080808' },
+  { alt: 'Sango', src: '/live-music/A7401127-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Greek', src: '/live-music/DSC00863-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Alexa Porat', src: '/live-music/A7400244-live-music.webp', color: '#081808' },
+  { alt: 'Lizzy McAlpine', src: '/live-music/RX704049-Enhanced-NR-Edit-live-music.webp', color: '#080808' },
+  { alt: 'Lorde', src: '/live-music/DSC02182-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'WowGr8', src: '/live-music/RX703010-Enhanced-NR-Edit-live-music.webp', color: '#080808' },
+  { alt: 'Sango', src: '/live-music/A7400742-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Tyler, the Creator', src: '/live-music/DSC05554-Enhanced-NR-live-music.webp', color: '#080808' },
+  { alt: 'Gracie Abrams', src: '/live-music/RX704104-Edit-2-live-music.webp', color: '#080808' },
+  { alt: 'A mirror ball scattering blue beams over a crowd of raised hands and phones', caption: 'Mirror Ball', src: '/live-music/DSC00954-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Jack Harlow', src: '/live-music/DSC08431-Edit-live-music.webp', color: '#080828' },
+  { alt: 'JUNO', src: '/live-music/A7400058-live-music.webp', color: '#080818' },
+  { alt: 'New Politics', src: '/live-music/DSC02629-live-music.webp', color: '#080808' },
+  { alt: 'Olu', src: '/live-music/RX702447-live-music.webp', color: '#080808' },
+  { alt: 'Tyler, the Creator', src: '/live-music/DSC05693-Enhanced-NR-live-music.webp', color: '#080808' },
+  { alt: 'Alexander23', src: '/live-music/A7207787-live-music.webp', color: '#080818' },
+  { alt: 'Jaden Smith', src: '/live-music/DSC04170-live-music.webp', color: '#080808' },
+  { alt: 'Alex Porat', src: '/live-music/A7400330-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Tyler, the Creator', src: '/live-music/DSC05678-Enhanced-NR-live-music.webp', color: '#080808' },
+  { alt: 'Hand raised in the crowd under pink and blue light', caption: 'Crowd Work', src: '/live-music/A7400768-live-music.webp', width: 1080, height: 1620, color: '#7828b8' },
+  { alt: 'X Lovers', src: '/live-music/A7207540-live-music.webp', color: '#080808' },
+  { alt: 'Chelsea Cutler', src: '/live-music/A7208496-live-music.webp', color: '#080808' },
+  { alt: 'Sango', src: '/live-music/A7206805-live-music.webp', color: '#080818' },
+  { alt: 'Lizzy McAlpine', src: '/live-music/RX704229-Enhanced-NR-Edit-live-music.webp', color: '#080808' },
+  { alt: 'Gracie Abrams', src: '/live-music/RX701709-live-music.webp', width: 1080, height: 1620, color: '#080808' },
+  { alt: 'Lauv', src: '/live-music/DSC06611-live-music.webp', color: '#080808' },
+  { alt: 'Olu', src: '/live-music/RX703590-live-music.webp', color: '#080808' },
+  { alt: 'Nicki Minaj', src: '/live-music/RX709090-live-music.webp', color: '#080808' },
+];

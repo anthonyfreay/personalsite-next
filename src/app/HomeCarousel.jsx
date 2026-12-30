@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { focusAt, keyframeScrolls, nearestToFocus } from './focus-effect';
+import { focusAt, keyframeScrolls, nearestToFocus, stripEnds } from './focus-effect';
 import styles from './HomeCarousel.module.css';
 
 // Manifest entries without dimensions are portrait: ImageGallery applies the
@@ -92,11 +92,25 @@ export default function HomeCarousel({ photos }) {
   // count from there: the scroll position has barely moved yet.
   const pendingIndex = useRef(null);
   const settleTimer = useRef(0);
+  // Which arrows have nowhere to go. The page opens on the first frame.
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  // Only the arrows use this, and they exist on landscape screens alone.
+  const markEnds = useCallback(() => {
+    const track = trackRef.current;
+    const ends = stripEnds(track.scrollLeft, track.scrollWidth - track.clientWidth);
+    setAtStart(ends.atStart);
+    setAtEnd(ends.atEnd);
+  }, []);
 
   const settleLater = useCallback(() => {
     clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => { pendingIndex.current = null; }, STEP_SETTLE_MS);
-  }, []);
+    settleTimer.current = setTimeout(() => {
+      pendingIndex.current = null;
+      markEnds();
+    }, STEP_SETTLE_MS);
+  }, [markEnds]);
 
   // The frame in focus, judged as the focus effect judges it.
   const currentIndex = useCallback(() => {
@@ -114,6 +128,10 @@ export default function HomeCarousel({ photos }) {
       if (!target) return;
       pendingIndex.current = next;
       settleLater();
+      // Known from where the step is heading, so an arrow fades as the strip
+      // moves and not after it has stopped.
+      setAtStart(next === 0);
+      setAtEnd(next === frames.length - 1);
       target.scrollIntoView({
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
         inline: 'center',
@@ -127,18 +145,25 @@ export default function HomeCarousel({ photos }) {
   useEffect(() => {
     const track = trackRef.current;
     const onScroll = () => {
+      // An arrow step has already set the arrows; only a hand scroll is read.
       if (pendingIndex.current !== null) settleLater();
+      else markEnds();
     };
+    // The browser may restore a scroll position, and a resize moves the ends.
+    markEnds();
+    const resizeObserver = new ResizeObserver(markEnds);
+    resizeObserver.observe(track);
     const takeOver = () => { pendingIndex.current = null; };
     const manualInputs = ['wheel', 'pointerdown', 'touchstart'];
     track.addEventListener('scroll', onScroll, { passive: true });
     manualInputs.forEach((type) => track.addEventListener(type, takeOver, { passive: true }));
     return () => {
       clearTimeout(settleTimer.current);
+      resizeObserver.disconnect();
       track.removeEventListener('scroll', onScroll);
       manualInputs.forEach((type) => track.removeEventListener(type, takeOver));
     };
-  }, [settleLater]);
+  }, [markEnds, settleLater]);
 
   // Focus effect (see focusAt). Two ways to apply it:
   //
@@ -388,6 +413,7 @@ export default function HomeCarousel({ photos }) {
           className={`${styles.arrow} ${styles.arrowPrevious}`}
           aria-label="Previous photo"
           onClick={() => step(-1)}
+          disabled={atStart}
         >
           <span aria-hidden="true">&larr;</span>
         </button>
@@ -396,6 +422,7 @@ export default function HomeCarousel({ photos }) {
           className={`${styles.arrow} ${styles.arrowNext}`}
           aria-label="Next photo"
           onClick={() => step(1)}
+          disabled={atEnd}
         >
           <span aria-hidden="true">&rarr;</span>
         </button>

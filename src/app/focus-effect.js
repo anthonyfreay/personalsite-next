@@ -116,3 +116,12 @@ export const keyframeScrolls = (context) => {
 
   return [...stops].sort((a, b) => a - b);
 };
+
+// How close counts as there. Far less than the distance between two frames.
+const END_SLACK_PIXELS = 100;
+
+/** Whether the strip is scrolled as far back, or as far on, as it goes. */
+export const stripEnds = (scroll, maxScroll) => ({
+  atStart: scroll <= END_SLACK_PIXELS,
+  atEnd: scroll >= maxScroll - END_SLACK_PIXELS,
+});

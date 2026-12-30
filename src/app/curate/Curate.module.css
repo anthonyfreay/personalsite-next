@@ -276,12 +276,6 @@
   outline-offset: -3px;
 }
 
-/* Two already picked: every other selector is out of play. */
-.selectBox:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
 /*
   A tile staged to move to another gallery.
 

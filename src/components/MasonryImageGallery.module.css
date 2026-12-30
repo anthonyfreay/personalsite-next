@@ -121,14 +121,6 @@
   background-position: center;
 }
 
-.lightbox {
-  --yarl__color_backdrop: rgba(14, 14, 14, 0.5);
-}
-
-.lightbox :global(img) {
-  border: 14px solid white !important;
-}
-
 .lazyPlaceholder {
   background: #f6f6f6;
   min-height: 200px;

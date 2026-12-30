@@ -15,7 +15,7 @@ test('no slug is repeated or shadows another route', () => {
     // routes
     'work', 'contact', 'curate', 'api', 'resume',
     // modules in src/lib/galleries
-    'home', 'home-file', 'index', 'layout', 'metadata', 'registry', 'manifest-io', 'reconcile-picks', 'dev-request',
+    'home', 'home-file', 'index', 'layout', 'metadata', 'registry', 'sessions', 'manifest-io', 'reconcile-picks', 'dev-request',
     // folders in public
     'covers', 'me', 'favicon_io',
   ]) {
@@ -24,7 +24,10 @@ test('no slug is repeated or shadows another route', () => {
 });
 
 test('every gallery has its manifest, photo folder and cover files', () => {
-  for (const { slug, cover, ogImage } of galleries) {
+  for (const { slug, cover, ogImage, sessions = [] } of galleries) {
+    for (const session of sessions) {
+      if (session.ogImage) assert.ok(exists(`public${session.ogImage}`), `${session.slug} link preview`);
+    }
     assert.ok(exists(`src/lib/galleries/${slug}.js`), `${slug} manifest`);
     // git does not keep an empty folder, so only a gallery with photos has one.
     if (galleriesByRoute[`/${slug}`]?.length) assert.ok(exists(`public/${slug}`), `${slug} folder`);
@@ -102,4 +105,24 @@ test('a gallery page is titled and canonical at its own address', async () => {
 test('an unlisted gallery asks search engines not to index it', async () => {
   const { galleryMetadata } = await import('../src/lib/galleries/metadata.js');
   assert.deepEqual(galleryMetadata({ ...sample, listed: false }).robots, { index: false });
+});
+
+test('a session page is titled for the couple and canonical at its own address', async () => {
+  const { sessionMetadata } = await import('../src/lib/galleries/metadata.js');
+  const gallery = { slug: 'engagement', name: 'Engagement', ogImage: '/covers/gallery_og.jpg', listed: true };
+  const metadata = sessionMetadata(gallery, { slug: 'a-and-b', label: 'A & B' });
+  assert.equal(metadata.title, 'A & B | Anthony Freay');
+  assert.equal(metadata.description, 'A & B. Engagement photography by Anthony Freay.');
+  assert.equal(metadata.alternates.canonical, 'https://www.anthonyfreay.com/engagement/a-and-b');
+  assert.equal(metadata.openGraph.images[0].url, 'https://www.anthonyfreay.com/covers/gallery_og.jpg');
+  assert.equal(metadata.robots, undefined);
+  const own = sessionMetadata({ ...gallery, listed: false }, { slug: 'a-and-b', label: 'A & B', ogImage: '/covers/own.jpg' });
+  assert.equal(own.openGraph.images[0].url, 'https://www.anthonyfreay.com/covers/own.jpg');
+  assert.deepEqual(own.robots, { index: false });
+});
+
+test('every moved-photo redirect lands on a file', () => {
+  const redirects = JSON.parse(fs.readFileSync(new URL('src/lib/galleries/moved-images.json', root), 'utf8'));
+  const missing = redirects.filter(({ to }) => !exists(`public${to}`)).map(({ from }) => from);
+  assert.deepEqual(missing, []);
 });

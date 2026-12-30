@@ -124,12 +124,15 @@
   display: block;
   width: 100%;
   height: 100%;
+  border: 3px solid #000;
 }
 
 .image {
   display: block;
   width: 100%;
   height: 100%;
+  /* The border takes the frame slightly off the photo's shape: trim, not stretch. */
+  object-fit: cover;
   transition: opacity 0.5s ease;
   user-select: none;
   -webkit-user-drag: none;
@@ -178,12 +181,22 @@
     cursor: pointer;
     color: inherit;
     opacity: 0.6;
-    transition: opacity 0.3s ease-out;
+    transition: opacity 0.4s ease, visibility 0.4s;
   }
 
   .arrow:hover,
   .arrow:focus-visible {
     opacity: 1;
+  }
+
+  /*
+    At the first or last frame there is nowhere to go that way. Visibility
+    flips when the fade ends, so the hidden arrow cannot be clicked or read.
+  */
+  .arrow:disabled {
+    opacity: 0;
+    visibility: hidden;
+    cursor: default;
   }
 
   .arrowPrevious {

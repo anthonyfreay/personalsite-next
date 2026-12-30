@@ -33,7 +33,7 @@
   },
   {
     "from": "/people/A7403286-people.webp",
-    "to": "/portraits/A7403286-portraits.webp"
+    "to": "/engagement/A7403286-engagement.webp"
   },
   {
     "from": "/people/A7408315-people.webp",
@@ -41,11 +41,11 @@
   },
   {
     "from": "/people/A7408909-people.webp",
-    "to": "/portraits/A7408909-portraits.webp"
+    "to": "/engagement/A7408909-engagement.webp"
   },
   {
     "from": "/people/A7404306-people.webp",
-    "to": "/portraits/A7404306-portraits.webp"
+    "to": "/engagement/A7404306-engagement.webp"
   },
   {
     "from": "/people/A7409449-people.webp",
@@ -81,11 +81,11 @@
   },
   {
     "from": "/people/A7409299-people.webp",
-    "to": "/portraits/A7409299-portraits.webp"
+    "to": "/engagement/A7409299-engagement.webp"
   },
   {
     "from": "/people/A7404298-people.webp",
-    "to": "/portraits/A7404298-portraits.webp"
+    "to": "/engagement/A7404298-engagement.webp"
   },
   {
     "from": "/people/A7409817-people.webp",
@@ -93,11 +93,11 @@
   },
   {
     "from": "/people/A7409170-people.webp",
-    "to": "/portraits/A7409170-portraits.webp"
+    "to": "/engagement/A7409170-engagement.webp"
   },
   {
     "from": "/people/A7403218-people.webp",
-    "to": "/portraits/A7403218-portraits.webp"
+    "to": "/engagement/A7403218-engagement.webp"
   },
   {
     "from": "/people/A7401749-people.webp",
@@ -110,10 +110,6 @@
   {
     "from": "/people/A7408423-people.webp",
     "to": "/portraits/A7408423-portraits.webp"
-  },
-  {
-    "from": "/people/A7409149-people.webp",
-    "to": "/portraits/A7409149-portraits.webp"
   },
   {
     "from": "/people/A7200334-people.webp",
@@ -133,7 +129,7 @@
   },
   {
     "from": "/people/A7409092-people.webp",
-    "to": "/portraits/A7409092-portraits.webp"
+    "to": "/engagement/A7409092-engagement.webp"
   },
   {
     "from": "/people/A7401916-people.webp",
@@ -145,10 +141,214 @@
   },
   {
     "from": "/people/A7409184-people.webp",
-    "to": "/portraits/A7409184-portraits.webp"
+    "to": "/engagement/A7409184-engagement.webp"
   },
   {
     "from": "/people/A7201581-Edit-people.webp",
     "to": "/portraits/A7201581-Edit-portraits.webp"
+  },
+  {
+    "from": "/portraits/A7403286-portraits.webp",
+    "to": "/engagement/A7403286-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7408909-portraits.webp",
+    "to": "/engagement/A7408909-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7404306-portraits.webp",
+    "to": "/engagement/A7404306-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409170-portraits.webp",
+    "to": "/engagement/A7409170-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409299-portraits.webp",
+    "to": "/engagement/A7409299-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7404298-portraits.webp",
+    "to": "/engagement/A7404298-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7403218-portraits.webp",
+    "to": "/engagement/A7403218-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409092-portraits.webp",
+    "to": "/engagement/A7409092-engagement.webp"
+  },
+  {
+    "from": "/portraits/A7409184-portraits.webp",
+    "to": "/engagement/A7409184-engagement.webp"
+  },
+  {
+    "from": "/live/DSC05584-live.webp",
+    "to": "/live-music/DSC05584-live-music.webp"
+  },
+  {
+    "from": "/live/A7206554-live.webp",
+    "to": "/live-music/A7206554-live-music.webp"
+  },
+  {
+    "from": "/live/DSC02184-live.webp",
+    "to": "/live-music/DSC02184-live-music.webp"
+  },
+  {
+    "from": "/live/RX709066-Edit-live.webp",
+    "to": "/live-music/RX709066-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/A7400798-live.webp",
+    "to": "/live-music/A7400798-live-music.webp"
+  },
+  {
+    "from": "/live/A7400207-Edit-live.webp",
+    "to": "/live-music/A7400207-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/RX704864-live.webp",
+    "to": "/live-music/RX704864-live-music.webp"
+  },
+  {
+    "from": "/live/RX704131-live.webp",
+    "to": "/live-music/RX704131-live-music.webp"
+  },
+  {
+    "from": "/live/RX701806-live.webp",
+    "to": "/live-music/RX701806-live-music.webp"
+  },
+  {
+    "from": "/live/DSC03296-live.webp",
+    "to": "/live-music/DSC03296-live-music.webp"
+  },
+  {
+    "from": "/live/RX701741-Enhanced-NR-live.webp",
+    "to": "/live-music/RX701741-Enhanced-NR-live-music.webp"
+  },
+  {
+    "from": "/live/A7400474-live.webp",
+    "to": "/live-music/A7400474-live-music.webp"
+  },
+  {
+    "from": "/live/RX708483-live.webp",
+    "to": "/live-music/RX708483-live-music.webp"
+  },
+  {
+    "from": "/live/RX704917-live.webp",
+    "to": "/live-music/RX704917-live-music.webp"
+  },
+  {
+    "from": "/live/A7401127-live.webp",
+    "to": "/live-music/A7401127-live-music.webp"
+  },
+  {
+    "from": "/live/DSC00863-live.webp",
+    "to": "/live-music/DSC00863-live-music.webp"
+  },
+  {
+    "from": "/live/A7400244-live.webp",
+    "to": "/live-music/A7400244-live-music.webp"
+  },
+  {
+    "from": "/live/RX704049-Enhanced-NR-Edit-live.webp",
+    "to": "/live-music/RX704049-Enhanced-NR-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/DSC02182-live.webp",
+    "to": "/live-music/DSC02182-live-music.webp"
+  },
+  {
+    "from": "/live/RX703010-Enhanced-NR-Edit-live.webp",
+    "to": "/live-music/RX703010-Enhanced-NR-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/A7400742-live.webp",
+    "to": "/live-music/A7400742-live-music.webp"
+  },
+  {
+    "from": "/live/DSC05554-Enhanced-NR-live.webp",
+    "to": "/live-music/DSC05554-Enhanced-NR-live-music.webp"
+  },
+  {
+    "from": "/live/RX704104-Edit-2-live.webp",
+    "to": "/live-music/RX704104-Edit-2-live-music.webp"
+  },
+  {
+    "from": "/live/DSC00954-live.webp",
+    "to": "/live-music/DSC00954-live-music.webp"
+  },
+  {
+    "from": "/live/DSC08431-Edit-live.webp",
+    "to": "/live-music/DSC08431-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/A7400058-live.webp",
+    "to": "/live-music/A7400058-live-music.webp"
+  },
+  {
+    "from": "/live/DSC02629-live.webp",
+    "to": "/live-music/DSC02629-live-music.webp"
+  },
+  {
+    "from": "/live/RX702447-live.webp",
+    "to": "/live-music/RX702447-live-music.webp"
+  },
+  {
+    "from": "/live/DSC05693-Enhanced-NR-live.webp",
+    "to": "/live-music/DSC05693-Enhanced-NR-live-music.webp"
+  },
+  {
+    "from": "/live/A7207787-live.webp",
+    "to": "/live-music/A7207787-live-music.webp"
+  },
+  {
+    "from": "/live/DSC04170-live.webp",
+    "to": "/live-music/DSC04170-live-music.webp"
+  },
+  {
+    "from": "/live/A7400330-live.webp",
+    "to": "/live-music/A7400330-live-music.webp"
+  },
+  {
+    "from": "/live/DSC05678-Enhanced-NR-live.webp",
+    "to": "/live-music/DSC05678-Enhanced-NR-live-music.webp"
+  },
+  {
+    "from": "/live/A7400768-live.webp",
+    "to": "/live-music/A7400768-live-music.webp"
+  },
+  {
+    "from": "/live/A7207540-live.webp",
+    "to": "/live-music/A7207540-live-music.webp"
+  },
+  {
+    "from": "/live/A7208496-live.webp",
+    "to": "/live-music/A7208496-live-music.webp"
+  },
+  {
+    "from": "/live/A7206805-live.webp",
+    "to": "/live-music/A7206805-live-music.webp"
+  },
+  {
+    "from": "/live/RX704229-Enhanced-NR-Edit-live.webp",
+    "to": "/live-music/RX704229-Enhanced-NR-Edit-live-music.webp"
+  },
+  {
+    "from": "/live/RX701709-live.webp",
+    "to": "/live-music/RX701709-live-music.webp"
+  },
+  {
+    "from": "/live/DSC06611-live.webp",
+    "to": "/live-music/DSC06611-live-music.webp"
+  },
+  {
+    "from": "/live/RX703590-live.webp",
+    "to": "/live-music/RX703590-live-music.webp"
+  },
+  {
+    "from": "/live/RX709090-live.webp",
+    "to": "/live-music/RX709090-live-music.webp"
   }
 ]
