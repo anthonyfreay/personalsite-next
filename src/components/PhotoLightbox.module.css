@@ -1,17 +1,11 @@
 .lightbox {
   --yarl__color_backdrop: rgba(14, 14, 14, 0.5);
   /* The white frame round each photo, the same in every gallery. */
-  --frame: 14px;
+  --frame: 8px;
 }
 
 .lightbox :global(img) {
   border: var(--frame) solid white !important;
-}
-
-@media (max-width: 470px) {
-  .lightbox {
-    --frame: 10px;
-  }
 }
 
 /*
