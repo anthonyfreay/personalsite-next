@@ -4,7 +4,7 @@ const src = new URL('../src', import.meta.url).href;
 const { isHomePath } = await import(`${src}/lib/constants.js`);
 const { reconcilePicks } = await import(`${src}/lib/galleries/reconcile-picks.js`);
 const { rejectForeignWrite } = await import(`${src}/lib/galleries/dev-request.js`);
-const { focusAt, focusMiddle, keyframeScrolls, nearestToFocus } = await import(`${src}/app/focus-effect.js`);
+const { focusAt, focusMiddle, keyframeScrolls, nearestToFocus, stripEnds } = await import(`${src}/app/focus-effect.js`);
 
 test('unsaved picks follow moves (through chains) and lose removed photos', () => {
   const moved = [{ from: '/live/a', to: '/bw/a' }, { from: '/bw/a', to: '/cars/a' }];
@@ -78,4 +78,15 @@ test('keyframes at the breakpoints reproduce the effect at every pixel', () => {
       });
     }
   }
+});
+
+test('an arrow has nothing to do only at its own end of the strip', () => {
+  assert.deepEqual(stripEnds(0, 900), { atStart: true, atEnd: false });
+  assert.deepEqual(stripEnds(450, 900), { atStart: false, atEnd: false });
+  // Close counts, so the arrow can start fading before the scroll has stopped.
+  assert.deepEqual(stripEnds(60, 900), { atStart: true, atEnd: false });
+  assert.deepEqual(stripEnds(840, 900), { atStart: false, atEnd: true });
+  // Snapping can rest a fraction of a pixel short of either end.
+  assert.deepEqual(stripEnds(0.5, 900), { atStart: true, atEnd: false });
+  assert.deepEqual(stripEnds(899.4, 900), { atStart: false, atEnd: true });
 });
