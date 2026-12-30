@@ -120,3 +120,9 @@ test('a session page is titled for the couple and canonical at its own address',
   assert.equal(own.openGraph.images[0].url, 'https://www.anthonyfreay.com/covers/own.jpg');
   assert.deepEqual(own.robots, { index: false });
 });
+
+test('every moved-photo redirect lands on a file', () => {
+  const redirects = JSON.parse(fs.readFileSync(new URL('src/lib/galleries/moved-images.json', root), 'utf8'));
+  const missing = redirects.filter(({ to }) => !exists(`public${to}`)).map(({ from }) => from);
+  assert.deepEqual(missing, []);
+});
