@@ -1,14 +1,13 @@
 // The landing carousel's focus effect as pure geometry, kept apart from the
 // DOM so it can be reasoned about (and checked) on its own.
 //
-// Everywhere below, a context is { geometry, viewSize, portrait, fixedSize,
-// maxScroll }: `geometry` is each frame's { start, size } along the scroll
-// axis, and `fixedSize` marks frames that take the shift but never shrink.
+// Everywhere below, a context is { geometry, viewSize, portrait, maxScroll }:
+// `geometry` is each frame's { start, size } along the scroll axis, and
+// `fadeOnly` leaves every frame its size and place.
 
 // Frames shrink and fade as they leave the centre.
 const MIN_SCALE = 0.35;
 const MIN_OPACITY = 0.55;
-
 /**
  * In portrait the opening frame is top-aligned, not centred, so at the start of
  * the strip it is the focused frame although it is nowhere near the middle.
@@ -48,15 +47,15 @@ export const nearestToFocus = (scroll, context) => {
  * depends on other frames' widths.
  */
 export const focusAt = (scroll, context) => {
-  const { geometry, viewSize, fixedSize } = context;
+  const { geometry, viewSize, fadeOnly } = context;
   const middle = focusMiddle(scroll, context);
 
-  const frames = geometry.map((frame, index) => {
+  const frames = geometry.map((frame) => {
     const offset = frame.start + frame.size / 2 - middle;
     // Reaches 1 when the frame has fully left the view, as view() progress
     // does: symmetric around the middle whatever the frame's width.
     const distance = Math.min(1, Math.abs(offset) / (viewSize / 2 + frame.size / 2));
-    const scale = fixedSize[index] ? 1 : 1 - (1 - MIN_SCALE) * distance;
+    const scale = fadeOnly ? 1 : 1 - (1 - MIN_SCALE) * distance;
     return { offset, distance, scale, lost: (1 - scale) * frame.size };
   });
 
@@ -89,7 +88,7 @@ export const focusAt = (scroll, context) => {
  * The scroll positions where the effect changes slope. It is linear between
  * them, so keyframes at just these positions reproduce it exactly.
  *
- * A slope changes where a frame's centre crosses the focus point, or where the
+ * A slope changes where a frame's centre crosses the focus point, where the
  * frame fully leaves the view, and where the opening slide ends.
  */
 export const keyframeScrolls = (context) => {

@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { FooterLine } from '@/components/SiteRule';
 import { focusAt, keyframeScrolls, nearestToFocus, stripEnds } from './focus-effect';
+import useLoopToStart from './useLoopToStart';
 import styles from './HomeCarousel.module.css';
 
 // Manifest entries without dimensions are portrait: ImageGallery applies the
@@ -86,13 +87,19 @@ const prefersReducedMotion = () =>
 
 const isPortraitViewport = () => window.matchMedia('(orientation: portrait)').matches;
 
+// Phones, tablets and upright windows only fade. Resizing could not be kept
+// steady on iOS: the photo being scrolled to jumped, slid or shook.
+const isFadeOnlyViewport = () =>
+  window.matchMedia('(orientation: portrait), (pointer: coarse)').matches;
+
 export default function HomeCarousel({ photos }) {
   const trackRef = useRef(null);
   // Where an arrow step is heading. A second press during a smooth scroll must
   // count from there: the scroll position has barely moved yet.
   const pendingIndex = useRef(null);
   const settleTimer = useRef(0);
-  // Which arrows have nowhere to go. The page opens on the first frame.
+  // At the start there is nothing before; at the end "next" loops round. The
+  // page opens on the first frame.
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
 
@@ -144,6 +151,21 @@ export default function HomeCarousel({ photos }) {
     [currentIndex, settleLater]
   );
 
+  const onRestart = useCallback(() => {
+    pendingIndex.current = null;
+    markEnds();
+  }, [markEnds]);
+  const restartIfAtEnd = useLoopToStart(trackRef, onRestart);
+
+  // The arrow and arrow key for "next". A held key stops at the last photo.
+  const stepForward = useCallback(
+    (held = false) => {
+      if (!held && restartIfAtEnd()) return;
+      step(1);
+    },
+    [restartIfAtEnd, step]
+  );
+
   // Scrolling keeps a step pending; the visitor taking over by hand ends it.
   useEffect(() => {
     const track = trackRef.current;
@@ -172,10 +194,9 @@ export default function HomeCarousel({ photos }) {
   //
   //   - Scroll-linked animations, where supported. The whole effect is baked
   //     into keyframes once and driven by the scroll position on the
-  //     compositor, so it stays locked to the scroll. A scroll handler cannot
-  //     do that on iOS: Safari scrolls off the main thread, the handler's
-  //     positions arrive a frame or two stale, and a fast swipe visibly jitters.
-  //   - A scroll handler, as the fallback.
+  //     compositor, so it stays locked to the scroll.
+  //   - A scroll handler, as the fallback. It trails a fast swipe by a frame or
+  //     two on iOS, which scrolls off the main thread.
   //
   // Only the content inside each <li> is transformed. Scroll-snap derives its
   // stops from the transformed geometry of the snapping box, so a transform on
@@ -194,17 +215,16 @@ export default function HomeCarousel({ photos }) {
 
     const items = [...track.children];
     const targets = items.map((item) => item.firstElementChild);
-    // The final "View galleries" frame keeps its size; it only takes the shift.
-    const fixedSize = items.map((item) => item.dataset.fixedSize === 'true');
     const canLinkToScroll =
-      typeof ScrollTimeline !== 'undefined' && typeof Element.prototype.animate === 'function';
+      typeof ScrollTimeline !== 'undefined' &&
+      typeof Element.prototype.animate === 'function';
 
     let context = null;
     let animations = [];
     let frameRequest = 0;
 
     const measure = () => {
-      context = { ...measureStrip(track, isPortraitViewport()), fixedSize };
+      context = { ...measureStrip(track, isPortraitViewport()), fadeOnly: isFadeOnlyViewport() };
     };
 
     const apply = (target, { scale, shift, opacity }) => {
@@ -322,11 +342,12 @@ export default function HomeCarousel({ photos }) {
       // Repeats are paced; separate presses all count.
       if (event.repeat && event.timeStamp - lastStepAt < HELD_KEY_STEP_MS) return;
       lastStepAt = event.timeStamp;
-      step(forward ? 1 : -1);
+      if (forward) stepForward(event.repeat);
+      else step(-1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [step]);
+  }, [step, stepForward]);
 
   return (
     <>
@@ -361,7 +382,9 @@ export default function HomeCarousel({ photos }) {
           aria-label="Selected photographs"
           data-carousel
           style={{
-            '--frame-height': `${FRAME_HEIGHT_VH}dvh`,
+            // Short windows give up photo height so the footer stays clear of it.
+            // The stylesheet zeroes the room where there is no footer.
+            '--frame-height': `min(${FRAME_HEIGHT_VH}dvh, 100dvh - var(--footer-room, 9rem))`,
             '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
             '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
           }}
@@ -404,11 +427,6 @@ export default function HomeCarousel({ photos }) {
               </li>
             );
           })}
-          <li className={`${styles.frame} ${styles.endFrame}`} data-fixed-size="true">
-            <Link href="/work" className={styles.endLink}>
-              View galleries <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </li>
         </ul>
 
         <button
@@ -416,7 +434,7 @@ export default function HomeCarousel({ photos }) {
           className={`${styles.arrow} ${styles.arrowPrevious}`}
           aria-label="Previous photo"
           // Firefox restores a button's enabled state across reloads, which then
-          // disagrees with the server's markup. This stops it.
+          // disagrees with the server's markup. This stops it; same below.
           autoComplete="off"
           onClick={() => step(-1)}
           disabled={atStart}
@@ -426,13 +444,14 @@ export default function HomeCarousel({ photos }) {
         <button
           type="button"
           className={`${styles.arrow} ${styles.arrowNext}`}
-          aria-label="Next photo"
-          autoComplete="off"
-          onClick={() => step(1)}
-          disabled={atEnd}
+          aria-label={atEnd ? 'Back to the first photo' : 'Next photo'}
+          onClick={() => stepForward()}
         >
           <span aria-hidden="true">&rarr;</span>
         </button>
+
+        {/* Desktop only: phones drop it (see the stylesheet). */}
+        <FooterLine className={styles.fixedFooter} copyrightHolder="Anthony Freay" />
       </div>
     </>
   );
