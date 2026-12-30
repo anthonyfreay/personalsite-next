@@ -628,104 +628,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://www.anthonyfreay.com/cars</loc>
-    <lastmod>2026-12-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7408301-cars.webp</image:loc>
-      <image:title>Car buried in snow outside a Manhattan doorway</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7409382-cars.webp</image:loc>
-      <image:title>Sports car in color</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7409342-cars.webp</image:loc>
-      <image:title>Modern automobile design</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200462-cars.webp</image:loc>
-      <image:title>Classic automobile portrait</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200465-cars.webp</image:loc>
-      <image:title>Vintage car photography</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7405676-cars.webp</image:loc>
-      <image:title>Classic automobile photography</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200477-cars.webp</image:loc>
-      <image:title>Luxury vehicle detail</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200475-cars.webp</image:loc>
-      <image:title>Automotive photography</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406689-cars.webp</image:loc>
-      <image:title>A silver Porsche 911 parked beside a bronze horse fountain in a brick courtyard</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406734-cars.webp</image:loc>
-      <image:title>Car in natural light</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7402122-cars.webp</image:loc>
-      <image:title>The rear haunch and louvred quarter window of a grey coupe parked at the kerb</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7409701-cars.webp</image:loc>
-      <image:title>The front fender and round headlight of a red 1970s muscle car</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200488-cars.webp</image:loc>
-      <image:title>Vehicle detail shot</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7408915-cars.webp</image:loc>
-      <image:title>Modern car photography</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7200461-cars.webp</image:loc>
-      <image:title>Classic car in color</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7204618-cars.webp</image:loc>
-      <image:title>Automotive photography by Anthony Freay</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7209958-cars.webp</image:loc>
-      <image:title>Automotive photography detail</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406778-cars.webp</image:loc>
-      <image:title>Automotive detail by Anthony Freay</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406726-cars.webp</image:loc>
-      <image:title>Black and white automotive</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406717-cars.webp</image:loc>
-      <image:title>Monochrome car portrait</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406716-cars.webp</image:loc>
-      <image:title>Car in monochrome</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/A7406721-cars.webp</image:loc>
-      <image:title>Black and white car portrait</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://www.anthonyfreay.com/cars/DSC04341-cars.webp</image:loc>
-      <image:title>Classic car in black and white</image:title>
-    </image:image>
-  </url>
-  <url>
     <loc>https://www.anthonyfreay.com/sports</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -1043,6 +945,104 @@
     <image:image>
       <image:loc>https://www.anthonyfreay.com/portraits/A7201581-Edit-portraits.webp</image:loc>
       <image:title>Arize in Studio</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.anthonyfreay.com/cars</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7408301-cars.webp</image:loc>
+      <image:title>Car buried in snow outside a Manhattan doorway</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7409382-cars.webp</image:loc>
+      <image:title>Sports car in color</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7409342-cars.webp</image:loc>
+      <image:title>Modern automobile design</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200462-cars.webp</image:loc>
+      <image:title>Classic automobile portrait</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200465-cars.webp</image:loc>
+      <image:title>Vintage car photography</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7405676-cars.webp</image:loc>
+      <image:title>Classic automobile photography</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200477-cars.webp</image:loc>
+      <image:title>Luxury vehicle detail</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200475-cars.webp</image:loc>
+      <image:title>Automotive photography</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406689-cars.webp</image:loc>
+      <image:title>A silver Porsche 911 parked beside a bronze horse fountain in a brick courtyard</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406734-cars.webp</image:loc>
+      <image:title>Car in natural light</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7402122-cars.webp</image:loc>
+      <image:title>The rear haunch and louvred quarter window of a grey coupe parked at the kerb</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7409701-cars.webp</image:loc>
+      <image:title>The front fender and round headlight of a red 1970s muscle car</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200488-cars.webp</image:loc>
+      <image:title>Vehicle detail shot</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7408915-cars.webp</image:loc>
+      <image:title>Modern car photography</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7200461-cars.webp</image:loc>
+      <image:title>Classic car in color</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7204618-cars.webp</image:loc>
+      <image:title>Automotive photography by Anthony Freay</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7209958-cars.webp</image:loc>
+      <image:title>Automotive photography detail</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406778-cars.webp</image:loc>
+      <image:title>Automotive detail by Anthony Freay</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406726-cars.webp</image:loc>
+      <image:title>Black and white automotive</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406717-cars.webp</image:loc>
+      <image:title>Monochrome car portrait</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406716-cars.webp</image:loc>
+      <image:title>Car in monochrome</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/A7406721-cars.webp</image:loc>
+      <image:title>Black and white car portrait</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.anthonyfreay.com/cars/DSC04341-cars.webp</image:loc>
+      <image:title>Classic car in black and white</image:title>
     </image:image>
   </url>
   <url>
