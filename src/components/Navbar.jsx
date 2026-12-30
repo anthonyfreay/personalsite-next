@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import Icons from './Icons';
 import { ROUTES, isHomePath } from '@/lib/constants';
 import { findGallery } from '@/lib/galleries/registry';
 import styles from './Navbar.module.css';
@@ -69,13 +68,14 @@ export default function Navbar() {
           ANTHONY FREAY
         </Link>
 
-        <div className={styles.homeNavIconsWrapper}>
-          <Icons iconSize={15} className={styles.homeNavIcons} gap="" />
+        <div className={styles.homeActions}>
+          <Link href="/contact" className={`${styles.homeContactButton} no-underline`}>
+            Contact
+          </Link>
+          <Link href="/work" className={`${styles.homeEnterButton} no-underline`}>
+            Enter
+          </Link>
         </div>
-
-        <Link href="/work" className="no-underline">
-          <button className={styles.homeEnterButton}>Enter</button>
-        </Link>
       </nav>
     );
   }
