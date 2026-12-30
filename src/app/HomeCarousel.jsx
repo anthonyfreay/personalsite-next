@@ -99,6 +99,9 @@ export default function HomeCarousel({ photos }) {
   // Only the arrows use this, and they exist on landscape screens alone.
   const markEnds = useCallback(() => {
     const track = trackRef.current;
+    // Leaving the page resizes the strip to nothing, and the observer reports
+    // that after React has cleared the ref.
+    if (!track) return;
     const ends = stripEnds(track.scrollLeft, track.scrollWidth - track.clientWidth);
     setAtStart(ends.atStart);
     setAtEnd(ends.atEnd);
@@ -412,6 +415,9 @@ export default function HomeCarousel({ photos }) {
           type="button"
           className={`${styles.arrow} ${styles.arrowPrevious}`}
           aria-label="Previous photo"
+          // Firefox restores a button's enabled state across reloads, which then
+          // disagrees with the server's markup. This stops it.
+          autoComplete="off"
           onClick={() => step(-1)}
           disabled={atStart}
         >
@@ -421,6 +427,7 @@ export default function HomeCarousel({ photos }) {
           type="button"
           className={`${styles.arrow} ${styles.arrowNext}`}
           aria-label="Next photo"
+          autoComplete="off"
           onClick={() => step(1)}
           disabled={atEnd}
         >
