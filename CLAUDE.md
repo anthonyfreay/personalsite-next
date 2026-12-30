@@ -73,12 +73,15 @@ optimizer path still works if it is ever paid for.
 
 ### Landing page carousel (`/`)
 
-`src/app/HomeCarousel.jsx` is a native scroll-snap carousel of gallery photos: horizontal on landscape viewports, vertical on portrait (a CSS `(orientation: portrait)` query). The photos are an ordered list of `src` strings in `src/lib/galleries/home.js` (first entry is the opening frame); `resolveHomePhotos()` looks each up in its gallery and throws if one is no longer registered. The last frame links to `/work`.
+`src/app/HomeCarousel.jsx` is a native scroll-snap carousel of gallery photos: horizontal on landscape viewports, vertical on portrait (a CSS `(orientation: portrait)` query). The photos are an ordered list of `src` strings in `src/lib/galleries/home.js` (first entry is the opening frame); `resolveHomePhotos()` looks each up in its gallery and throws if one is no longer registered. Going on past the last photo fades back to the opening view (`useLoopToStart.js`); the way to `/work` is the navbar's Enter.
+
+The footer is `FooterLine` from `SiteRule.jsx`, fixed at the bottom on landscape desktop. Portrait screens and phones held sideways have none on `/`, by choice.
 
 Foot-guns, all learned the hard way:
 
 - **Never put a transform on the snapping `<li>`.** Scroll-snap stops are computed from transformed geometry, so the centre frame stops landing in the centre. Transforms go on the inner `span.photo`.
 - **The focus effect (shrink, fade, pack neighbours) is baked into keyframes and driven by a `ScrollTimeline`** (`focus-effect.js` holds the geometry as pure functions). A scroll-event handler jittered on iOS Safari because iOS scrolls off the main thread; that handler remains only as a fallback.
+- **Touch and portrait screens only fade, with no shrink or shift, by choice.** On iOS the scroll-linked resize was sometimes drawn for an old position (neighbours jumped), the script version shook, and holding the strip still near each stop made photos reach full size before landing. Do not bring resizing back there without testing on a real iPhone.
 - **Reduce Motion skips the effect entirely.** If the carousel looks flat on a phone, check that setting first.
 - Neighbours are hidden until `data-ready` is set, otherwise the server renders every frame full size and they visibly shrink after hydration.
 - The home navbar is a separate variant (`isHomePath()` in `constants.js`, which also covers `/curate/preview`).

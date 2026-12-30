@@ -4,8 +4,7 @@ import { FaRegEnvelope, FaInstagram, FaLinkedinIn, FaGithub, FaRegFileAlt } from
 
 /*
   `showResume` drops the résumé icon for callers that already carry a résumé
-  text link beside it - SiteRule does. Defaults on, so the home navbar keeps
-  all five.
+  text link beside it - SiteRule does.
 */
 export default function Icons({ iconSize = 25, className = '', gap = 'gap-6', showResume = true }) {
   const emailSubject = encodeURIComponent('Website Inquiry - Anthony Freay');

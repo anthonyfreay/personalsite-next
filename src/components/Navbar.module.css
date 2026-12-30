@@ -4,7 +4,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
+  /* Padding, and the name's margin and size, match .navbar so it does not jump. */
+  padding: 5px 10px;
   /*
     Solid, because photos scroll underneath it: in portrait the strip passes
     beneath the bar, and over a photo the links were hard to read and easy to
@@ -24,7 +25,7 @@
 
 .homeBrand {
   padding: 5px 10px;
-  margin: 0;
+  margin: 5px 10px;
   font-size: 1.8rem;
   text-decoration: none;
   white-space: nowrap;
@@ -32,50 +33,43 @@
   flex-shrink: 0;
 }
 
-.homeNavIconsWrapper {
+.homeActions {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  margin-left: auto;
-  margin-right: 1.5rem;
+  gap: 0.75rem;
+  margin-right: 10px;
 }
 
-.homeNavIcons {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.homeNavIcons a {
-  color: var(--mainColorDark);
-  text-decoration: none;
-  display: flex;
+/* One size for both, and 44px tall so they are easy to hit. */
+.homeContactButton,
+.homeEnterButton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  box-sizing: border-box;
+  /* Narrower where the name leaves less than 7rem each. */
+  width: min(7rem, (100vw - 327px) / 2);
+  height: 2.75rem;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--mainColorDark);
+  white-space: nowrap;
   transition: opacity 0.3s ease-out;
 }
 
-.homeNavIcons a:hover {
-  opacity: 0.8;
+/* Hollow, so Enter stays the one to press. */
+.homeContactButton {
+  color: var(--mainColorDark);
 }
 
 .homeEnterButton {
-  font-weight: 400;
-  font-style: italic;
-  font-size: 1rem;
-  padding: 8px 20px;
-  border-radius: 10px;
-  border: none;
   background-color: var(--mainColorDark);
   color: var(--mainColorLight);
-  cursor: pointer;
-  transition: opacity 0.3s ease-out;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
+.homeContactButton:hover,
 .homeEnterButton:hover {
   opacity: 0.8;
 }
@@ -374,8 +368,8 @@
   CONTACT and no title at all. Aligning the hamburger with the title handoff
   closes it, so one width governs the whole site.
 
-  The 470px block below is not a second content breakpoint - it only rescales
-  the home hero navbar, which has no title and no hamburger.
+  The narrower blocks below are not further content breakpoints - they only fit
+  the home navbar's buttons beside the name.
 */
 @media only screen and (max-width: 800px) {
   .toggle {
@@ -416,59 +410,8 @@
     grid-template-rows: 1fr;
     visibility: visible;
   }
-
-  .homeNavbar {
-    padding: 12px 15px;
-  }
-
-  .homeBrand {
-    font-size: 1.4rem;
-  }
-
-  .homeNavIconsWrapper {
-    margin-right: 0.8rem;
-  }
-
-  .homeNavIcons {
-    gap: 0.8rem;
-  }
-
-  .homeNavIcons a {
-    font-size: 0.8rem;
-  }
-
-  .homeEnterButton {
-    font-size: 0.9rem;
-    padding: 6px 16px;
-  }
 }
 
-@media only screen and (max-width: 470px) {
-  .homeNavbar {
-    padding: 10px 12px;
-  }
-
-  .homeBrand {
-    font-size: 1.2rem;
-  }
-
-  .homeNavIconsWrapper {
-    margin-right: 0.6rem;
-  }
-
-  .homeNavIcons {
-    gap: 0.6rem;
-  }
-
-  .homeNavIcons a {
-    font-size: 0.7rem;
-  }
-
-  .homeEnterButton {
-    font-size: 0.8rem;
-    padding: 5px 12px;
-  }
-}
 /*
   The galleries inside the hamburger sheet. Indented under WORK and CONTACT
   rather than given a disclosure of their own - on a phone the sheet has the
@@ -517,5 +460,71 @@
   .toggleMenu.toggleIconHidden,
   .toggleClose.toggleIconHidden {
     transform: none;
+  }
+}
+
+/*
+  On phones the name and the buttons sit the same distance, 16px, from their
+  edge of the screen.
+*/
+/* Phones held sideways: the buttons match the name's 30px. */
+@media only screen and (max-width: 932px) {
+  .homeActions {
+    margin-right: 20px;
+  }
+}
+
+/*
+  Upright phones. The name moves in on every page, so it does not jump between
+  / and /work, and the buttons narrow to the room left beside it (it ends 251px
+  in). Below 375px there is no room for Contact.
+*/
+@media only screen and (max-width: 470px) {
+  .brand,
+  .homeBrand {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+
+  .homeNavbar {
+    padding-right: 16px;
+  }
+
+  .homeBrand {
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .homeActions {
+    gap: 4px;
+    margin-right: 0;
+  }
+
+  .homeContactButton,
+  .homeEnterButton {
+    width: min(4.25rem, (100vw - 275px) / 2);
+    font-size: 0.8125rem;
+  }
+}
+
+@media only screen and (max-width: 374px) {
+  .homeContactButton {
+    display: none;
+  }
+
+  .homeEnterButton {
+    width: min(4rem, 100vw - 271px);
+  }
+}
+
+/* Cover screens of folding phones: the name gives way so Enter stays usable. */
+@media only screen and (max-width: 319px) {
+  .brand,
+  .homeBrand {
+    font-size: 1.4rem;
+  }
+
+  .homeEnterButton {
+    width: 4rem;
   }
 }

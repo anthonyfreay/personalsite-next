@@ -36,7 +36,7 @@ const layout = (sizes, { viewSize, gap, first }) => {
 const context = (sizes, portrait, viewSize = 844) => {
   const geometry = layout(sizes, { viewSize, gap: 40, first: portrait ? 80 : (viewSize - sizes[0]) / 2 });
   const last = geometry.at(-1);
-  return { geometry, viewSize, portrait, fixedSize: sizes.map((_, i) => i === sizes.length - 1),
+  return { geometry, viewSize, portrait,
     maxScroll: Math.round(last.start + last.size / 2 - viewSize / 2) };
 };
 
@@ -89,4 +89,17 @@ test('an arrow has nothing to do only at its own end of the strip', () => {
   // Snapping can rest a fraction of a pixel short of either end.
   assert.deepEqual(stripEnds(0.5, 900), { atStart: true, atEnd: false });
   assert.deepEqual(stripEnds(899.4, 900), { atStart: false, atEnd: true });
+});
+
+// Phones: resizing and shifting could not be kept steady on iOS.
+test('a fade-only strip dims frames away from focus without moving or resizing them', () => {
+  const strip = { ...context([538, 538, 538, 538], true), fadeOnly: true };
+  for (let scroll = 0; scroll <= strip.maxScroll; scroll += 37) {
+    for (const { scale, shift } of focusAt(scroll, strip)) {
+      assert.equal(scale, 1);
+      assert.equal(Math.abs(shift), 0);
+    }
+  }
+  assert.equal(focusAt(0, strip)[0].opacity, 1);
+  assert.ok(focusAt(0, strip)[1].opacity < 1);
 });
