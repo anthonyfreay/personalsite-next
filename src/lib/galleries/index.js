@@ -9,7 +9,7 @@
 // Keep the raw lists free of derived fields so each consumer opts in.
 
 import { images as bw } from './bw.js';
-import { images as live } from './live.js';
+import { images as liveMusic } from './live-music.js';
 import { images as portraits } from './portraits.js';
 import { images as cars } from './cars.js';
 import { images as places } from './places.js';
@@ -35,7 +35,7 @@ export const withHd = (images) =>
 
 export {
   bw,
-  live,
+  liveMusic,
   portraits,
   cars,
   places,
@@ -45,7 +45,7 @@ export {
 };
 
 // Imports must be static for the bundler, so a new gallery needs its line here.
-const manifests = { bw, live, portraits, cars, places, events, sports, engagement };
+const manifests = { bw, 'live-music': liveMusic, portraits, cars, places, events, sports, engagement };
 
 /** Route path -> image list, for every gallery, listed or not, in registry order. */
 export const galleriesByRoute = Object.fromEntries(

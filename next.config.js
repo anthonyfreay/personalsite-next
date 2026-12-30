@@ -51,6 +51,7 @@ const nextConfig = {
       // still being served from public/. That file is gone, so consolidate the
       // URL onto / rather than letting it start returning 404s.
       { source: '/index.html', destination: '/', permanent: true },
+      { source: '/live', destination: '/live-music', permanent: true },
       // The People gallery became Portraits. Its photos redirect one by one
       // through moved-images.json.
       { source: '/people', destination: '/portraits', permanent: true },

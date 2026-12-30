@@ -23,35 +23,35 @@ Galleries are listed in `src/lib/galleries/registry.js`; see [Galleries](#galler
 
 The galleries are built on one frame shape: anything that is not 3:2 is rejected, and the photo is not derived or registered. Re-crop and re-export.
 
-The **filename becomes the URL**, so name it before exporting. The convention is `<camera-stem>-<gallery>` — the suffix is the gallery the photo belongs to (`A7406517-cars`, `DSC05585-bw`, `A7400474-live`); avoid spaces.
+The **filename becomes the URL**, so name it before exporting. The convention is `<camera-stem>-<gallery>` — the suffix is the gallery the photo belongs to (`A7406517-cars`, `DSC05585-bw`, `A7400474-live-music`); avoid spaces.
 
 Slugs used to carry a topic suffix instead (`-music`, `-scapes`, `-color`, `-portrait`), which drifted from the folder the photo actually lived in. Those were renamed; `next.config.js` redirects the old image URLs so nothing that was indexed 404s. Do not reintroduce them.
 
 **2. Run the script.**
 
 ```bash
-npm run add-photos -- live ~/Desktop/lr-export          # a folder
+npm run add-photos -- live-music ~/Desktop/lr-export          # a folder
 npm run add-photos -- events shot.jpg --alt "Cake"      # one photo, with alt text
 ```
 
-**3. Write the alt text.** It defaults to a humanised filename, which is not good enough — it is indexed, and becomes the image sitemap title, the JSON-LD `Photograph` name, and the hover caption on `/live`.
+**3. Write the alt text.** It defaults to a humanised filename, which is not good enough — it is indexed, and becomes the image sitemap title, the JSON-LD `Photograph` name, and the hover caption on `/live-music`.
 
 Edit `src/lib/galleries/<gallery>.js`:
 
 ```js
-{ alt: 'Tyler, the Creator', src: '/live/DSC05584-live.webp', width: 1080, height: 1620, color: '#1a0f0f' },
+{ alt: 'Tyler, the Creator', src: '/live-music/DSC05584-live-music.webp', width: 1080, height: 1620, color: '#1a0f0f' },
 ```
 
-For `/live`, alt should be **just the artist name** — it is shown on hover.
+For `/live-music`, alt should be **just the artist name** — it is shown on hover.
 
 ### When the label is not the description (`caption`)
 
-`/live` tiles reveal a label on hover, and for an artist portrait that is the
+`/live-music` tiles reveal a label on hover, and for an artist portrait that is the
 same string as the alt text, so one field serves both. Where they differ — a
 crowd or atmosphere frame that names no artist — add an optional `caption`:
 
 ```js
-{ alt: 'Hand raised in the crowd under pink and blue light', caption: 'Crowd Work', src: '/live/A7400768-live.webp', width: 1080, height: 1620, color: '#7828b8' },
+{ alt: 'Hand raised in the crowd under pink and blue light', caption: 'Crowd Work', src: '/live-music/A7400768-live-music.webp', width: 1080, height: 1620, color: '#7828b8' },
 ```
 
 | field | drives |
@@ -135,7 +135,7 @@ Landscape photos were exported two different ways:
 
 | galleries | landscape sizing | `-hd` long edge |
 |---|---|---|
-| `bw`, `live`, `portraits`, `events` | long edge | **1620px** ✅ |
+| `bw`, `live-music`, `portraits`, `events` | long edge | **1620px** ✅ |
 | `cars`, most of `places` | width | 1080px ⚠️ |
 
 The width-constrained ones are 1.5× short of what the full-screen lightbox wants, so landscape shots there look softer when opened. Re-exporting `cars` and `places` with `--force` brings them onto the long-edge standard the script now uses.
@@ -172,7 +172,7 @@ The redirect is the part that is easy to forget by hand. Gallery image URLs are
 in the sitemap and indexed, and a rename would otherwise 404 one.
 
 Alt text travels with the photo. It is not rewritten, so check it still reads
-correctly in its new home — `/live` in particular wants the artist name, where
+correctly in its new home — `/live-music` in particular wants the artist name, where
 other galleries want a description.
 
 Sends are staged: tiles mark as outgoing and Revert still restores them.
@@ -196,7 +196,7 @@ The grid does not pay for the larger file: Next downscales `-hd` to the tile siz
 And the manifest entry:
 
 ```js
-{ alt: '…', src: '/live/DSC05584-live.webp', width: 1080, height: 1620, color: '#1a0f0f' }
+{ alt: '…', src: '/live-music/DSC05584-live-music.webp', width: 1080, height: 1620, color: '#1a0f0f' }
 ```
 
 - `width`/`height` are the **`-hd`** dimensions. Tiles reserve this aspect ratio, which is what keeps CLS at 0.
@@ -253,7 +253,7 @@ Promise.all(slugs.map(async (slug, i) => ({
 })))
   .then((panels) => sharp({ create: { width: 1200, height: 630, channels: 3, background: "#000" } })
     .composite(panels).jpeg({ quality: 85 }).toFile(`public/covers/${gallery}_og.jpg`));
-' live A7400474-live DSC05584-live DSC02184-live
+' live-music A7400474-live-music DSC05584-live-music DSC02184-live-music
 ```
 
 Each panel is cropped from the middle of the photo, so portraits work best.

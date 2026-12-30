@@ -113,7 +113,7 @@ export default function Navbar() {
         {/*
           WORK stays a link to /work - the tile grid is still a real page - but
           it now also opens the galleries directly. Before this, moving from
-          /live to /cars meant going back to /work first, or scrolling to the
+          /live-music to /cars meant going back to /work first, or scrolling to the
           footer. The footer did that job badly; this does it properly.
         */}
         <div

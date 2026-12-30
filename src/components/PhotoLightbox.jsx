@@ -13,7 +13,7 @@ import styles from './PhotoLightbox.module.css';
 
   The frame shrink-wraps the image, which is capped at the slide rect the
   same way the default slide caps it - so no upscaling past the file's own
-  size. It must not depend on manifest width/height: most /live entries
+  size. It must not depend on manifest width/height: most /live-music entries
   predate those fields, and gating on them left most photos unlabelled.
 */
 const renderLabelledSlide = ({ slide, rect }) => {

@@ -5,7 +5,7 @@
  *
  *   npm run add-photos -- <gallery> <file-or-folder>... [options]
  *
- *   npm run add-photos -- live ~/Desktop/exports
+ *   npm run add-photos -- live-music ~/Desktop/exports
  *   npm run add-photos -- events shot.jpg --alt "Cake"
  *   npm run add-photos -- engagement ~/exports --session alison-and-ned
  *   npm run add-photos -- --check
@@ -544,7 +544,7 @@ ${c.bold('Galleries')}  ${GALLERIES.join(', ')}
   if (entries.length && !alt) {
     console.log(
       `${c.yellow('Next:')} edit the alt text in ${c.bold(`src/lib/galleries/${gallery}.js`)} —\n` +
-        `it is indexed, and becomes the image sitemap title and the hover caption on /live.\n`
+        `it is indexed, and becomes the image sitemap title and the hover caption on /live-music.\n`
     );
   }
   if (rejected.length) process.exitCode = 1;

@@ -13,7 +13,7 @@
  */
 export const galleries = [
   {
-    slug: 'live',
+    slug: 'live-music',
     label: 'Live Music',
     name: 'Live Music',
     heading: 'Concert Photography',
@@ -23,8 +23,8 @@ export const galleries = [
     layout: 'grid',
     captionOnHover: true,
     listed: true,
-    cover: { image: '/live/A7400474-live.webp', alt: 'Live music and concert photography' },
-    ogImage: '/covers/live_og.jpg',
+    cover: { image: '/live-music/A7400474-live-music.webp', alt: 'Live music and concert photography' },
+    ogImage: '/covers/live-music_og.jpg',
   },
   {
     slug: 'engagement',

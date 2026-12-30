@@ -30,7 +30,7 @@ The site showcases photography work across multiple galleries (live music, engag
 
 - `/` - photo carousel (horizontal on landscape screens, vertical on portrait), linking to `/work`
 - `/work` - gallery index
-- `/live` - live music gallery (nav label: Live Music)
+- `/live-music` - live music gallery (nav label: Live Music)
 - `/bw` - black & white gallery
 - `/portraits` - portrait gallery
 - `/engagement` - one card per couple; `/engagement/<couple>` is that session
@@ -97,7 +97,7 @@ Export once from Lightroom at full resolution; `npm run add-photos` derives
 every size the site serves and registers the photo.
 
 ```bash
-npm run add-photos -- live ~/Desktop/exports        # add a folder of photos
+npm run add-photos -- live-music ~/Desktop/exports        # add a folder of photos
 npm run add-photos -- places ~/re-export --force    # re-derive existing ones
 npm run add-photos -- --check                       # manifests match disk?
 ```

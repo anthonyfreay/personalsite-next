@@ -8,7 +8,7 @@ import styles from './ImageGallery.module.css';
 /**
  * @param images        manifest entries, already run through withHd()
  * @param captionOnHover  reveal each image's alt text on hover. Opt-in, because
- *   it only makes sense where the alt names a subject (e.g. /live names the
+ *   it only makes sense where the alt names a subject (e.g. /live-music names the
  *   artist). Hover-capable pointers only - see the media query in the CSS.
  */
 const ImageGallery = memo(({ images, captionOnHover = false }) => {
@@ -36,7 +36,7 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
             <GalleryImage
               // The 675px base file, not -hd. With the optimizer off there is
               // no downscaling step, so whatever is named here is what every
-              // tile downloads - and -hd would ship 14MB of /live to a phone
+              // tile downloads - and -hd would ship 14MB of /live-music to a phone
               // showing 191px tiles. 675 slightly undershoots a 450 CSS px
               // retina tile; the lightbox still opens the full -hd.
               src={image.src}
@@ -49,7 +49,7 @@ const ImageGallery = memo(({ images, captionOnHover = false }) => {
               sizes="(max-width: 640px) 50vw, (max-width: 1023px) 33vw, 450px"
             />
             {/*
-              The hover label and the alt text are different jobs, and on /live
+              The hover label and the alt text are different jobs, and on /live-music
               they stopped wanting the same string: alt describes the frame for
               screen readers and the image sitemap, while the label names the
               subject. They agree for an artist portrait, so `caption` is

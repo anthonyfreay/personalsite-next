@@ -226,8 +226,8 @@ export async function saveGalleryOrder(gallery, order) {
  * Moving a photo between galleries
  * ---------------------------------------------------------------------------
  *
- * The filename encodes the gallery it belongs to (`A7400768-live.webp` in
- * public/live), so a move is a rename as well as a manifest edit. That changes
+ * The filename encodes the gallery it belongs to (`A7400768-cars.webp` in
+ * public/cars), so a move is a rename as well as a manifest edit. That changes
  * a URL which is in the sitemap and may be indexed, so every move also records
  * a redirect. Doing less than all three leaves something inconsistent:
  *
@@ -245,8 +245,8 @@ const exists = (p) => access(p).then(() => true, () => false);
  * The slug a photo takes in `target`.
  *
  * Slugs end in the gallery name by convention, so the suffix is swapped rather
- * than stacked -- `A7400768-live` becomes `A7400768-bw`, not
- * `A7400768-live-bw`. A legacy slug that carries no suffix just gains one.
+ * than stacked -- `A7400768-cars` becomes `A7400768-bw`, not
+ * `A7400768-cars-bw`. A legacy slug that carries no suffix just gains one.
  */
 export function retarget(src, source, target) {
   const ext = path.extname(src);
@@ -261,7 +261,7 @@ function tagLine(line, session) {
   return session ? untagged.replace(/,?\s*\},\s*$/, `, session: '${session}' },`) : untagged;
 }
 
-/** Rewrite an entry line for its new home: new src and session, and no /live-only caption. */
+/** Rewrite an entry line for its new home: new src and session, and no /live-music-only caption. */
 function rewriteLine(line, fromSrc, toSrc, session) {
   return tagLine(
     line

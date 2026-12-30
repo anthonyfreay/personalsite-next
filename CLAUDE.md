@@ -26,7 +26,7 @@ An unlisted gallery is still built and served, carries `noindex`, and is left ou
 Set a gallery's layout with `layout` in `registry.js`; `src/lib/galleries/layout.js` derives each component's options from it, and `/curate` reads the same, so its preview matches the real page. Grid or masonry is set by hand, by design: it is never derived from the photos, so adding one cannot change how a page looks.
 
 Two gallery components in `src/components`:
-- `ImageGallery.jsx` - CSS grid with even rows (bw, live, portraits: all portrait). Takes `images`; only this one supports `captionOnHover`.
+- `ImageGallery.jsx` - CSS grid with even rows (bw, live-music, portraits: all portrait). Takes `images`; only this one supports `captionOnHover`.
 - `MasonryImageGallery.jsx` - takes one `images` list (cars, events, places, sports: portrait and landscape). The masonry is **CSS multi-column** (`column-count` in `MasonryImageGallery.module.css`), not a JS library: column count must stay a media query so the server renders the right layout. It previously used `react-masonry-css`, which read `window.innerWidth` on mount and caused a 0.082 CLS hydration shift.
 
 Every viewer is `PhotoLightbox.jsx` (`yet-another-react-lightbox`), so change it there.
@@ -67,7 +67,7 @@ return `402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for every uncached
 
 Because there is no downscaling step, **the grid renders the 675px base `src`
 and only the lightbox uses `hdSrc`** — pointing a tile at `-hd` ships the full
-1620px file to every visitor (41MB of `/events`, 14MB of `/live`). The `sizes`
+1620px file to every visitor (41MB of `/events`, 14MB of `/live-music`). The `sizes`
 attributes on the galleries are inert while this is off; they are kept so the
 optimizer path still works if it is ever paid for.
 

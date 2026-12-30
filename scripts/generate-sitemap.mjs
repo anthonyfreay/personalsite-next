@@ -85,7 +85,7 @@ function buildImageEntries(route) {
   if (!images) return '';
   return images
     .map((image) => {
-      // A deliberately empty alt (crowd and atmosphere frames on /live, which
+      // A deliberately empty alt (crowd and atmosphere frames on /live-music, which
       // name no artist) would otherwise emit an empty <image:title>. Omit the
       // element rather than advertising a blank title.
       const title = image.alt

@@ -10,7 +10,7 @@
 // manifests, so manifest-io.js can rewrite it line by line.
 
 export const picks = [
-  '/live/A7400474-live.webp',
+  '/live-music/A7400474-live-music.webp',
   '/engagement/A7409184-engagement.webp',
   '/bw/DSC05585-bw.webp',
   '/engagement/A7403286-engagement.webp',
@@ -31,8 +31,8 @@ export const picks = [
   '/bw/A7202339-bw.webp',
   '/places/A7405906-places.webp',
   '/places/A7205014-places.webp',
-  '/live/DSC02184-live.webp',
-  '/live/RX704864-live.webp',
+  '/live-music/DSC02184-live-music.webp',
+  '/live-music/RX704864-live-music.webp',
   '/places/A7407256-places.webp',
   '/bw/A7406696-bw.webp',
   '/sports/A7404155-sports.webp',
