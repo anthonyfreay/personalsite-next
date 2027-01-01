@@ -11,6 +11,11 @@ const movedImages = require('./src/lib/galleries/moved-images.json');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Both are needed to stop `next dev` writing AGENTS.md. The note about Next's
+  // bundled docs is already in CLAUDE.md, kept by hand. The second also turns
+  // off Next's upgrade reminders, security ones included: run `npm audit`.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // Lets a phone on the same Wi-Fi load the dev server. Without this Next
   // blocks the dev-only JS chunks from any host but localhost, so the page
   // server-renders but never hydrates: native scrolling works, and everything
