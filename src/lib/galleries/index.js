@@ -17,7 +17,7 @@ import { images as events } from './events.js';
 import { images as engagement } from './engagement.js';
 import { images as sports } from './sports.js';
 import { picks as homePicks } from './home.js';
-import { galleries } from './registry.js';
+import { galleries, findGallery } from './registry.js';
 
 /**
  * Add the high-resolution variant path for an image list.
@@ -52,20 +52,24 @@ export const galleriesByRoute = Object.fromEntries(
   galleries.map(({ slug }) => [`/${slug}`, manifests[slug]])
 );
 
+/** Where a landing page photo leads: nowhere if its gallery is unlisted. */
+export const galleryLink = ({ slug, label, listed }) => (listed ? { href: `/${slug}`, label } : null);
+
 /**
  * The landing page photos: each `home.js` pick looked up in its gallery.
  * `sources` overrides the saved list, which is how the /curate preview shows
  * a selection that has not been saved yet.
  *
  * Returns manifest entries (with `hdSrc`) plus the `route` of the gallery they
- * came from. Throws on a pick no gallery contains: `home.js` references photos
+ * came from and its `gallery` link (see `galleryLink`). Throws on a pick no gallery contains: `home.js` references photos
  * rather than owning them, so a removed or renamed photo must fail the build
  * instead of leaving a gap in the carousel.
  */
 export const resolveHomePhotos = (sources = homePicks) => {
   const bySrc = new Map();
   for (const [route, entries] of Object.entries(galleriesByRoute)) {
-    for (const entry of withHd(entries)) bySrc.set(entry.src, { ...entry, route });
+    const gallery = galleryLink(findGallery(route.slice(1)));
+    for (const entry of withHd(entries)) bySrc.set(entry.src, { ...entry, route, gallery });
   }
   return sources.map((src) => {
     const photo = bySrc.get(src);

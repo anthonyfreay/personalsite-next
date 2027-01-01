@@ -1,8 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useLayoutEffect } from 'react';
+import Link from 'next/link';
 import { FooterLine } from '@/components/SiteRule';
 import { focusAt, keyframeScrolls, nearestToFocus, stripEnds } from './focus-effect';
+import { photoClickIntent } from './photo-click';
 import useLoopToStart from './useLoopToStart';
 import { isPortraitViewport, prefersReducedMotion } from './viewport';
 import styles from './HomeCarousel.module.css';
@@ -80,6 +82,9 @@ const markIfLoaded = (image) => {
 // Timed rather than `scrollend`, which older Safari lacks.
 const STEP_SETTLE_MS = 150;
 
+// How long the strip must be still before its photo is noted for Back.
+const REMEMBER_SETTLE_MS = 500;
+
 // A held arrow key repeats about 30 times a second, and each step restarts the
 // smooth scroll: taking them all left the strip stalled far behind its target,
 // then racing to it on release.
@@ -128,10 +133,9 @@ export default function HomeCarousel({ photos }) {
     return nearestToFocus(scroll, measureStrip(track, portrait));
   }, []);
 
-  const step = useCallback(
-    (direction) => {
+  const scrollToFrame = useCallback(
+    (next) => {
       const frames = [...trackRef.current.children];
-      const next = (pendingIndex.current ?? currentIndex()) + direction;
       const target = frames[next];
       if (!target) return;
       pendingIndex.current = next;
@@ -146,8 +150,78 @@ export default function HomeCarousel({ photos }) {
         block: 'center',
       });
     },
-    [currentIndex, settleLater]
+    [settleLater]
   );
+
+  // Where an arrow step is heading, else the frame in focus now.
+  const targetIndex = useCallback(() => pendingIndex.current ?? currentIndex(), [currentIndex]);
+
+  const step = useCallback(
+    (direction) => scrollToFrame(targetIndex() + direction),
+    [targetIndex, scrollToFrame]
+  );
+
+  // Noted on this history entry, so Back returns to the photo last looked at.
+  const rememberFrame = useCallback((index) => {
+    const homeFrame = trackRef.current.children[index].dataset.src;
+    window.history.replaceState({ ...window.history.state, homeFrame }, '');
+  }, []);
+
+  // The photo in focus opens its gallery; a neighbour is brought into focus.
+  const onPhotoClick = (event, index) => {
+    const intent = photoClickIntent(event, index, targetIndex());
+    if (intent === 'centre') {
+      event.preventDefault();
+      scrollToFrame(index);
+    } else if (intent === 'open') {
+      rememberFrame(index);
+    }
+  };
+
+  // Before paint, and before the effects that measure the strip.
+  useLayoutEffect(() => {
+    const remembered = window.history.state?.homeFrame;
+    if (!remembered) return;
+    [...trackRef.current.children]
+      .find((frame) => frame.dataset.src === remembered)
+      ?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'center' });
+  }, []);
+
+  // Only the frame in focus shows its gallery name and can be tabbed to.
+  // Focus moves with it, so a keyboard user is never left on a photo gone by.
+  useEffect(() => {
+    const track = trackRef.current;
+    let frameRequest = 0;
+    let rememberTimer = 0;
+    const markCurrent = () => {
+      frameRequest = 0;
+      const current = targetIndex();
+      const hadFocus = track.contains(document.activeElement) && document.activeElement !== track;
+      [...track.children].forEach((frame, index) => {
+        const link = frame.querySelector('a');
+        frame.toggleAttribute('data-current', index === current);
+        if (!link) return;
+        link.tabIndex = index === current ? 0 : -1;
+        if (index === current && hadFocus) link.focus({ preventScroll: true });
+      });
+    };
+    const requestMark = () => {
+      frameRequest ||= requestAnimationFrame(markCurrent);
+      // Only once the strip is still: Safari limits how often history can change.
+      clearTimeout(rememberTimer);
+      rememberTimer = setTimeout(() => rememberFrame(currentIndex()), REMEMBER_SETTLE_MS);
+    };
+    markCurrent();
+    track.addEventListener('scroll', requestMark, { passive: true });
+    const resizeObserver = new ResizeObserver(requestMark);
+    resizeObserver.observe(track);
+    return () => {
+      track.removeEventListener('scroll', requestMark);
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frameRequest);
+      clearTimeout(rememberTimer);
+    };
+  }, [currentIndex, targetIndex, rememberFrame]);
 
   const onRestart = useCallback(() => {
     pendingIndex.current = null;
@@ -371,7 +445,7 @@ export default function HomeCarousel({ photos }) {
       `}</style>
       {/* Without script nothing would ever reveal the hidden neighbours. */}
       <noscript>
-        <style>{'@layer base { [data-carousel] > li, [data-carousel] img { opacity: 1 !important; } }'}</style>
+        <style>{'@layer base { [data-carousel] > li, [data-carousel] img { opacity: 1 !important; pointer-events: auto !important; } }'}</style>
       </noscript>
       <div className={styles.root}>
         <ul
@@ -391,8 +465,37 @@ export default function HomeCarousel({ photos }) {
         >
           {photos.map((photo, index) => {
             const { ratio, srcSet, sizes } = describeFrame(photo);
+            const image = (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                ref={markIfLoaded}
+                onLoad={(event) => markLoaded(event.currentTarget)}
+                onError={(event) => markLoaded(event.currentTarget)}
+                src={photo.src}
+                srcSet={srcSet}
+                sizes={sizes}
+                alt={photo.alt}
+                width={photo.width ?? DEFAULT_WIDTH}
+                height={photo.height ?? DEFAULT_HEIGHT}
+                className={styles.image}
+                // The opening frame is the page's main image, so it must be
+                // visible from the first paint rather than waiting on script.
+                data-fade={index > 0 ? 'true' : undefined}
+                // The opening frame and its neighbour are on screen at once;
+                // everything else waits until the strip is scrolled.
+                loading={index < 2 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding="async"
+                draggable={false}
+              />
+            );
             return (
-              <li key={photo.src} className={styles.frame} style={{ '--ratio': ratio }}>
+              <li
+                key={photo.src}
+                data-src={photo.src}
+                className={styles.frame}
+                style={{ '--ratio': ratio }}
+              >
                 {/*
                   The wrapper is what the focus effect transforms and fades;
                   the image inside fades on load. Separate elements because a
@@ -401,28 +504,20 @@ export default function HomeCarousel({ photos }) {
                   has not loaded yet is a block of the right colour, not a hole.
                 */}
                 <span className={styles.photo} style={{ backgroundColor: photo.color }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    ref={markIfLoaded}
-                    onLoad={(event) => markLoaded(event.currentTarget)}
-                    onError={(event) => markLoaded(event.currentTarget)}
-                    src={photo.src}
-                    srcSet={srcSet}
-                    sizes={sizes}
-                    alt={photo.alt}
-                    width={photo.width ?? DEFAULT_WIDTH}
-                    height={photo.height ?? DEFAULT_HEIGHT}
-                    className={styles.image}
-                    // The opening frame is the page's main image, so it must be
-                    // visible from the first paint rather than waiting on script.
-                    data-fade={index > 0 ? 'true' : undefined}
-                    // The opening frame and its neighbour are on screen at once;
-                    // everything else waits until the strip is scrolled.
-                    loading={index < 2 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : undefined}
-                    decoding="async"
-                    draggable={false}
-                  />
+                  {photo.gallery ? (
+                    <Link
+                      href={photo.gallery.href}
+                      className={styles.link}
+                      tabIndex={index === 0 ? 0 : -1}
+                      draggable={false}
+                      onClick={(event) => onPhotoClick(event, index)}
+                    >
+                      {image}
+                      <span className={styles.galleryName}>{photo.gallery.label}</span>
+                    </Link>
+                  ) : (
+                    image
+                  )}
                 </span>
               </li>
             );
