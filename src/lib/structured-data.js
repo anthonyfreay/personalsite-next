@@ -37,11 +37,11 @@ export const person = {
   '@id': PERSON_ID,
   name: SITE_NAME,
   url: SITE_URL,
-  jobTitle: 'Photographer & Software Engineer',
+  jobTitle: 'Photographer',
   description: SITE_DESCRIPTION,
   image: DEFAULT_IMAGE_ABS,
   email: `mailto:${CONTACT_EMAIL}`,
-  knowsAbout: ['Photography', 'Software Engineering', 'Design'],
+  knowsAbout: ['Photography'],
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'New York',

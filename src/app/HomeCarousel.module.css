@@ -201,6 +201,8 @@
     --frame-max-width: var(--frame-max-width-portrait);
     /* Clears the navbar: the opening frame starts here instead of mid-screen. */
     --top-inset: 5rem;
+    /* Leaves 20% of the screen to the next photo, so swiping down is obvious. */
+    --peek-limit: calc(80dvh - var(--top-inset) - var(--gap));
 
     flex-direction: column;
     overflow-x: hidden;

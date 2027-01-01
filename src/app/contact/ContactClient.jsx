@@ -6,43 +6,34 @@ import styles from './ContactClient.module.css';
 
 export default function ContactClient() {
   return (
-    <div className="flex flex-col">
-      <div className={styles.mainContent}>
-        <div className={styles.bioContainer}>
-          <div className={styles.leftColumn}>
-            <div className={styles.bioImage}>
-              <Image
-                src="/me/A7406500.jpg"
-                alt="Anthony Freay"
-                width={400}
-                height={400}
-                className={styles.profileImage}
-                priority
-                sizes="(max-width: 470px) 200px, (max-width: 999px) 300px, 400px"
-              />
-            </div>
-          </div>
+    <div className={styles.page}>
+      {/* This order is the stacked one; the wide layout places each by name. */}
+      <div className={styles.form}>
+        <ContactForm />
+      </div>
 
-          <div className={styles.rightColumn}>
-            <div className={styles.bioDescription}>
-              <p className={styles.intro}>
-                <b>Anthony Freay</b> (he/him) is a multi-faceted creative, specializing in: <b>software development, photography,</b> and <b>design</b> based in <b>New York, NY</b>.
-              </p>
+      <Image
+        src="/me/A7406500.jpg"
+        alt="Anthony Freay"
+        width={400}
+        height={533}
+        className={styles.profileImage}
+        loading="eager"
+        sizes="260px"
+      />
 
-              <p className={styles.ethos}>
-                Anthony&apos;s work focuses on collaboration and attention to detail to create clean, authentic imagery.
-              </p>
+      <div className={styles.intro}>
+        <p>
+          <b>Anthony Freay</b> (he/they) is a <b>New York</b> photographer with an
+          appreciation for fleeting, once-in-a-lifetime moments.
+        </p>
 
-              <p className={styles.location}>
-                Anthony is currently booking for photography sessions. For inquiries, please use the form below or reach out directly via email.
-              </p>
-            </div>
+        <p>
+          He works closely with clients to create honest, clean and exciting
+          imagery.
+        </p>
 
-            <div className={styles.formContainer}>
-              <ContactForm />
-            </div>
-          </div>
-        </div>
+        <p>Now booking. Use the form or reach out by email.</p>
       </div>
     </div>
   );

@@ -44,7 +44,9 @@ const describeFrame = (photo) => {
     // portrait layout sizes it by width (capped by height). Both bounds are in
     // `sizes` so the browser's pick matches what the CSS will render.
     sizes: [
-      `(orientation: portrait) min(${FRAME_MAX_WIDTH_PORTRAIT_VW}vw, ${heightBound})`,
+      // Upright screens also cap the height so the next photo peeks: keep in
+      // step with --peek-limit in the CSS.
+      `(orientation: portrait) min(${FRAME_MAX_WIDTH_PORTRAIT_VW}vw, ${heightBound}, calc((80vh - 7.5rem) * ${ratio.toFixed(4)}))`,
       `min(${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw, ${heightBound})`,
     ].join(', '),
   };
@@ -380,8 +382,9 @@ export default function HomeCarousel({ photos }) {
           data-carousel
           style={{
             // Short windows give up photo height so the footer stays clear of it.
-            // The stylesheet zeroes the room where there is no footer.
-            '--frame-height': `min(${FRAME_HEIGHT_VH}dvh, 100dvh - var(--footer-room, 9rem))`,
+            // The stylesheet zeroes the room where there is no footer, and on
+            // upright screens also caps the height so the next photo shows.
+            '--frame-height': `min(${FRAME_HEIGHT_VH}dvh, 100dvh - var(--footer-room, 9rem), var(--peek-limit, 100dvh))`,
             '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
             '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
           }}

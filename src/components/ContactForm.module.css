@@ -1,23 +1,24 @@
 /* ContactForm styles */
 
 .contactForm {
+  width: 100%;
   max-width: 500px;
   margin: 0 auto;
-  padding: 20px;
-  background-color: var(--mainColorLight);
-  border-radius: 8px;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.23);
 }
 
 .contactForm input[type="text"],
 .contactForm input[type="email"],
-.contactForm textarea,
-.contactForm select {
+.contactForm textarea {
   width: 100%;
-  padding: 10px;
+  padding: 10px 12px;
   margin-bottom: 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  min-height: 2.75rem;
+  /* Body size; 16px or more also stops iOS zooming in on focus. */
+  font-size: 1.0625rem;
+  background-color: #f2f2f7;
+  /* 3:1 against the page, so the field's edge can be seen. */
+  border: 1px solid #858585;
+  border-radius: 8px;
   box-sizing: border-box;
 }
 
@@ -25,27 +26,25 @@
   resize: vertical;
 }
 
-/*
-  The interactive cyan, replacing a #007bff that was a Bootstrap default and
-  not in the palette at all. The button is the primary action on the page, so
-  it takes the interactive colour rather than the hover one.
-
-  White label: 5.03:1 on this cyan, over the 4.5:1 minimum. The old blue only
-  managed 3.98:1 under the same white.
-*/
+/* Filled like the home page's Enter: the main action looks the same. */
 .submit {
-  background-color: var(--colorInteractive);
-  color: #ffffff;
+  background-color: var(--mainColorDark);
+  color: var(--mainColorLight);
   border: none;
-  padding: 10px 20px;
-  border-radius: 4px;
+  /* Weight and corners of the home page's buttons; 44px tall, like their tap
+     area, so taller than the box they draw. */
+  height: 2.75rem;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 1.1rem;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: opacity 0.3s;
   width: 100%;
 }
 
 .submit:hover {
-  background-color: #10607a;
+  opacity: 0.8;
 }
 
 .submit:disabled {
@@ -55,13 +54,38 @@
 .contactForm label:not(:global(.sr-only)) {
   display: block;
   margin-bottom: 5px;
+  font-size: 0.9375rem;
 }
 
-.terms span {
-  display: block;
-  font-size: 0.8em;
-  color: #666;
-  margin-top: 5px;
+/* Two short fields to a row, where each still has room. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+
+@media only screen and (max-width: 399.98px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The whole line ticks the box; 44px tall so it is easy to hit. */
+.contactForm label.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 2.75rem;
+  margin-bottom: 10px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--mainColorDark);
 }
 
 .thankYouMessage {
@@ -74,14 +98,14 @@
   margin: 10px 0px;
   text-align: center;
   font-size: 0.875rem;
-  color: #16a34a;
+  color: #15803d;
 }
 
 .formError {
   margin: 10px 0px;
   text-align: center;
   font-size: 0.875rem;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .budgetField {
@@ -90,19 +114,23 @@
 
 .budgetField span {
   position: absolute;
-  left: 10px;
-  top: 11px;
+  left: 12px;
+  top: 0;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
   color: #666;
   pointer-events: none;
 }
 
 .contactForm .budgetField input[type="text"] {
-  padding-left: 24px;
+  padding-left: 28px;
   margin-bottom: 5px;
 }
 
 .hint {
   margin-bottom: 15px;
-  font-size: 0.8em;
+  /* Apple's footnote size. */
+  font-size: 0.8125rem;
   color: #666;
 }

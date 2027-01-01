@@ -1,8 +1,8 @@
 import { listedGalleries } from './galleries/registry.js';
 
 export const SITE_NAME = 'Anthony Freay';
-export const SITE_TITLE = 'Anthony Freay | Photographer & Software Engineer';
-export const SITE_DESCRIPTION = 'NYC-based photographer and software engineer. Explore portraits, concerts, and events captured by Anthony Freay.';
+export const SITE_TITLE = 'Anthony Freay | Photographer';
+export const SITE_DESCRIPTION = 'NYC-based photographer. Explore portraits, concerts, and events captured by Anthony Freay.';
 export const SITE_URL = 'https://www.anthonyfreay.com';
 export const DEFAULT_IMAGE_PATH = '/covers/live-music_cover.jpg';
 export const DEFAULT_IMAGE_ABS = `${SITE_URL}${DEFAULT_IMAGE_PATH}`;

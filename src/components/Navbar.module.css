@@ -40,7 +40,10 @@
   margin-right: 10px;
 }
 
-/* One size for both, and 44px tall so they are easy to hit. */
+/*
+  Matching thin rounded rectangles. The link is 44px tall so it is easy to hit; the box
+  drawn by ::before is smaller: 30px, or 36px on large phones.
+*/
 .homeContactButton,
 .homeEnterButton {
   display: inline-flex;
@@ -50,23 +53,36 @@
   /* Narrower where the name leaves less than 7rem each. */
   width: min(7rem, (100vw - 327px) / 2);
   height: 2.75rem;
-  font-weight: 400;
+  position: relative;
+  /* Keeps the box, at z-index -1, above the navbar's own background. */
+  isolation: isolate;
+  font-weight: 500;
   font-style: italic;
   font-size: 1.1rem;
-  border-radius: 10px;
-  border: 1px solid var(--mainColorDark);
+  color: var(--mainColorDark);
   white-space: nowrap;
   transition: opacity 0.3s ease-out;
 }
 
-/* Hollow, so Enter stays the one to press. */
-.homeContactButton {
-  color: var(--mainColorDark);
+/* The visible box. */
+.homeContactButton::before,
+.homeEnterButton::before {
+  content: '';
+  position: absolute;
+  inset: 7px 0;
+  z-index: -1;
+  border: 1px solid var(--mainColorDark);
+  /* The rounded rectangle of Apple's Human Interface Guidelines. */
+  border-radius: 8px;
 }
 
+/* Filled, so it is the one to press; Contact stays an outline. */
 .homeEnterButton {
-  background-color: var(--mainColorDark);
   color: var(--mainColorLight);
+}
+
+.homeEnterButton::before {
+  background-color: var(--mainColorDark);
 }
 
 .homeContactButton:hover,
@@ -475,15 +491,16 @@
 }
 
 /*
-  Upright phones. The name moves in on every page, so it does not jump between
-  / and /work, and the buttons narrow to the room left beside it (it ends 251px
-  in). Below 375px there is no room for Contact.
+  Upright phones. The name moves in and shrinks on every page, so it does not
+  jump between / and /work. The buttons narrow to fit beside it, with room to
+  spare. Below 375px Contact is left out.
 */
 @media only screen and (max-width: 470px) {
   .brand,
   .homeBrand {
     margin-left: 0;
     padding-left: 6px;
+    font-size: 1.6rem;
   }
 
   .homeNavbar {
@@ -502,8 +519,22 @@
 
   .homeContactButton,
   .homeEnterButton {
-    width: min(4.25rem, (100vw - 275px) / 2);
+    width: min(3.75rem, (100vw - 255px) / 2);
     font-size: 0.8125rem;
+  }
+}
+
+/* Large phones have the room for bigger boxes, and still clear the name. */
+@media only screen and (min-width: 430px) and (max-width: 470px) {
+  .homeContactButton,
+  .homeEnterButton {
+    width: 5rem;
+    font-size: 0.9375rem;
+  }
+
+  .homeContactButton::before,
+  .homeEnterButton::before {
+    inset: 4px 0;
   }
 }
 
@@ -513,7 +544,7 @@
   }
 
   .homeEnterButton {
-    width: min(4rem, 100vw - 271px);
+    width: min(3.75rem, 100vw - 255px);
   }
 }
 
