@@ -546,7 +546,7 @@ export default function HomeCarousel({ photos }) {
         </button>
 
         {/* Desktop only: phones drop it (see the stylesheet). */}
-        <FooterLine className={styles.fixedFooter} copyrightHolder="Anthony Freay" />
+        <FooterLine className={styles.fixedFooter} />
       </div>
     </>
   );

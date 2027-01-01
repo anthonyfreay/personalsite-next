@@ -273,9 +273,7 @@
   z-index: 5;
   flex-direction: row;
   align-items: center;
-  gap: 0.5rem 1.25rem;
   margin: 0;
-  padding: 0.75rem 1.25rem;
 }
 
 /* Phones, upright or sideways, give the screen to the photographs. */
