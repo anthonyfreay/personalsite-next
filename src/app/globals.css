@@ -77,8 +77,7 @@
       with the footer.
 
       Interactive is the darkened cyan - see the note on --accentColor1. It
-      carries the nav links, the mobile menu, the 404 link list and the contact
-      form's submit button, so all of them clear contrast from one value.
+      carries the nav links, the mobile menu, the 404 link list, so all of them clear contrast from one value.
     */
     --colorInteractive: var(--accentColor1);
     --colorHover: var(--accentColor3);

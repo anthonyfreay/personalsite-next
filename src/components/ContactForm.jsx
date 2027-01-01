@@ -93,54 +93,59 @@ export default function ContactForm() {
         aria-hidden="true"
       />
 
-      <label htmlFor="fname" className="sr-only">First Name</label>
-      <input
-        id="fname"
-        type="text"
-        name="fname"
-        placeholder="First Name*"
-        autoComplete="given-name"
-        required
-      />
-      <ValidationError field="fname" prefix="First Name" errors={formState.errors} />
+      <div className={styles.row}>
+        <div>
+          <label htmlFor="fname">First Name*</label>
+          <input
+            id="fname"
+            type="text"
+            name="fname"
+            autoComplete="given-name"
+            required
+          />
+          <ValidationError field="fname" prefix="First Name" errors={formState.errors} />
+        </div>
+        <div>
+          <label htmlFor="lname">Last Name*</label>
+          <input
+            id="lname"
+            type="text"
+            name="lname"
+            autoComplete="family-name"
+            required
+          />
+          <ValidationError field="lname" prefix="Last Name" errors={formState.errors} />
+        </div>
+      </div>
 
-      <label htmlFor="lname" className="sr-only">Last Name</label>
-      <input
-        id="lname"
-        type="text"
-        name="lname"
-        placeholder="Last Name*"
-        autoComplete="family-name"
-        required
-      />
-      <ValidationError field="lname" prefix="Last Name" errors={formState.errors} />
+      <div className={styles.row}>
+        <div>
+          <label htmlFor="email">Email*</label>
+          <input
+            id="email"
+            type="email"
+            name="_replyto"
+            autoComplete="email"
+            required
+          />
+          <ValidationError field="_replyto" prefix="Email" errors={formState.errors} />
+        </div>
+        <div>
+          <label htmlFor="subject">Subject*</label>
+          <input
+            id="subject"
+            type="text"
+            name="_subject"
+            required
+          />
+          <ValidationError field="_subject" prefix="Subject" errors={formState.errors} />
+        </div>
+      </div>
 
-      <label htmlFor="email" className="sr-only">Email</label>
-      <input
-        id="email"
-        type="email"
-        name="_replyto"
-        placeholder="Email*"
-        autoComplete="email"
-        required
-      />
-      <ValidationError field="_replyto" prefix="Email" errors={formState.errors} />
-
-      <label htmlFor="subject" className="sr-only">Subject</label>
-      <input
-        id="subject"
-        type="text"
-        name="_subject"
-        placeholder="Subject*"
-        required
-      />
-      <ValidationError field="_subject" prefix="Subject" errors={formState.errors} />
-
-      <label htmlFor="message" className="sr-only">Scope of Work</label>
+      <label htmlFor="message">Scope of Work*</label>
       <textarea
         id="message"
         name="message"
-        placeholder="Scope of Work*"
         required
       ></textarea>
       <ValidationError field="message" prefix="Message" errors={formState.errors} />
@@ -166,17 +171,10 @@ export default function ContactForm() {
       <input type="hidden" name="budget" ref={budgetOutRef} defaultValue="" />
       <ValidationError field="budget" prefix="Budget" errors={formState.errors} />
 
-      <label htmlFor="check" className={styles.terms}>
-        Terms of Service*
-        <span className={styles.terms}>
-          I understand this form is for professional inquiries only.
-        </span>
+      <label htmlFor="check" className={styles.checkbox}>
+        <input id="check" type="checkbox" name="check" value="Yes" required />
+        <span>I understand this form is for professional inquiries only.*</span>
       </label>
-
-      <select id="check" name="check" required>
-        <option value="">Select</option>
-        <option value="Yes">Yes, I understand</option>
-      </select>
 
       <button type="submit" className={styles.submit} disabled={formState.submitting}>
         Submit
