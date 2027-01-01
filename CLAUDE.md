@@ -73,7 +73,7 @@ optimizer path still works if it is ever paid for.
 
 ### Landing page carousel (`/`)
 
-`src/app/HomeCarousel.jsx` is a native scroll-snap carousel of gallery photos: horizontal on landscape viewports, vertical on portrait (a CSS `(orientation: portrait)` query). The photos are an ordered list of `src` strings in `src/lib/galleries/home.js` (first entry is the opening frame); `resolveHomePhotos()` looks each up in its gallery and throws if one is no longer registered. Going on past the last photo fades back to the opening view (`useLoopToStart.js`); the way to `/work` is the navbar's Enter.
+`src/app/HomeCarousel.jsx` is a native scroll-snap carousel of gallery photos: horizontal on landscape viewports, vertical on portrait (a CSS `(orientation: portrait)` query). The photos are an ordered list of `src` strings in `src/lib/galleries/home.js` (first entry is the opening frame); `resolveHomePhotos()` looks each up in its gallery and throws if one is no longer registered. Clicking the photo in focus opens its gallery (engagement goes to the cards, not a session) and a neighbour is centred first (`photo-click.js`); the photo last looked at is kept in `history.state` so Back returns to it. Photos from unlisted galleries, and all of `/curate/preview`, have no link. Going on past the last photo fades back to the opening view (`useLoopToStart.js`); the way to `/work` is the navbar's Enter.
 
 The footer is `FooterLine` from `SiteRule.jsx`, fixed at the bottom on landscape desktop. Portrait screens and phones held sideways have none on `/`, by choice.
 

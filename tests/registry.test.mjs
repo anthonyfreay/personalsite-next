@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { galleries, listedGalleries, findGallery } from '../src/lib/galleries/registry.js';
-import { galleriesByRoute, resolveHomePhotos } from '../src/lib/galleries/index.js';
+import { galleriesByRoute, galleryLink, resolveHomePhotos } from '../src/lib/galleries/index.js';
 import { GALLERY_LAYOUT } from '../src/lib/galleries/layout.js';
 
 const root = new URL('../', import.meta.url);
@@ -125,4 +125,15 @@ test('every moved-photo redirect lands on a file', () => {
   const redirects = JSON.parse(fs.readFileSync(new URL('src/lib/galleries/moved-images.json', root), 'utf8'));
   const missing = redirects.filter(({ to }) => !exists(`public${to}`)).map(({ from }) => from);
   assert.deepEqual(missing, []);
+});
+
+test('every landing page photo names the gallery it opens', () => {
+  for (const { src, route, gallery } of resolveHomePhotos()) {
+    assert.deepEqual(gallery, { href: route, label: findGallery(route.slice(1)).label }, src);
+  }
+});
+
+test('a photo from an unlisted gallery gets no link to it', () => {
+  assert.deepEqual(galleryLink({ slug: 'cars', label: 'Cars', listed: true }), { href: '/cars', label: 'Cars' });
+  assert.equal(galleryLink({ slug: 'cars', label: 'Cars', listed: false }), null);
 });

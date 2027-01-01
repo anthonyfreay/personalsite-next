@@ -21,5 +21,7 @@ export default async function CuratePreviewPage({ searchParams }) {
   const { picks = '' } = await searchParams;
   const sources = String(picks).split(',').filter(Boolean);
 
-  return <HomeCarousel photos={resolveHomePhotos(sources)} />;
+  // No links: a click would swap the preview for a gallery page.
+  const photos = resolveHomePhotos(sources).map((photo) => ({ ...photo, gallery: null }));
+  return <HomeCarousel photos={photos} />;
 }

@@ -3,16 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icons from './Icons';
-import { isHomePath } from '@/lib/constants';
+import { isHomePath, SITE_NAME } from '@/lib/constants';
 import styles from './SiteRule.module.css';
 
 /**
  * The footer's one line. Every page gets it from SiteRule below; the home page,
  * which does not scroll as a document, places it itself (HomeCarousel).
- *
- * @param copyrightHolder  named after the year, where given
  */
-export function FooterLine({ className = '', copyrightHolder }) {
+export function FooterLine({ className = '' }) {
   const pathname = usePathname();
 
   return (
@@ -39,8 +37,7 @@ export function FooterLine({ className = '', copyrightHolder }) {
         <Icons iconSize={17} className={styles.icons} gap="" showResume={false} />
 
         <span className={styles.copyright}>
-          © {new Date().getFullYear()}
-          {copyrightHolder && ` ${copyrightHolder}`}
+          © {new Date().getFullYear()} {SITE_NAME}
         </span>
       </div>
     </div>
