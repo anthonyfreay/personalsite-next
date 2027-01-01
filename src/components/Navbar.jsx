@@ -8,9 +8,10 @@ import { ROUTES, isHomePath } from '@/lib/constants';
 import { findGallery } from '@/lib/galleries/registry';
 import styles from './Navbar.module.css';
 
+// WORK is last, as on desktop, so in the sheet it sits against the gallery list.
 const navLinks = [
-  { href: '/work', label: 'WORK' },
   { href: '/contact', label: 'CONTACT' },
+  { href: '/work', label: 'WORK' },
 ];
 
 /*
@@ -110,6 +111,16 @@ export default function Navbar() {
       )}
 
       <div className={styles.navContainer}>
+        <Link
+          href="/contact"
+          className={`${styles.navItem} ${
+            pathname === '/contact' ? styles.activeNavLink : ''
+          }`}
+          onClick={() => setWorkOpen(false)}
+        >
+          CONTACT
+        </Link>
+
         {/*
           WORK stays a link to /work - the tile grid is still a real page - but
           it now also opens the galleries directly. Before this, moving from
@@ -168,16 +179,6 @@ export default function Navbar() {
             <span className={`${styles.navItem} ${styles.activeNavLink}`}>WORK</span>
           )}
         </div>
-
-        <Link
-          href="/contact"
-          className={`${styles.navItem} ${
-            pathname === '/contact' ? styles.activeNavLink : ''
-          }`}
-          onClick={() => setWorkOpen(false)}
-        >
-          CONTACT
-        </Link>
       </div>
 
       <button

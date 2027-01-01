@@ -284,7 +284,8 @@
 .dropdown {
   position: absolute;
   top: 100%;
-  left: 0;
+  /* WORK is last in the bar, so the panel opens leftward to stay on screen. */
+  right: 0;
   min-width: 11rem;
   display: flex;
   flex-direction: column;
