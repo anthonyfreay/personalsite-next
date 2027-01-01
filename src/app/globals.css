@@ -110,6 +110,8 @@
       The display italic, Text cut 400. Demoted, not deleted: its one remaining
       job is the 404 line, which is mixed case and a sentence - where the
       letterforms earn their slant. Do not use it for uppercase titles.
+      (The italic caps on the home navbar buttons are deliberate: they are
+      buttons in the body face, not titles.)
     */
     --fontFamilySecondary: garamond-premier-pro, serif;
 

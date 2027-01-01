@@ -19,18 +19,14 @@ export default function ContactClient() {
         height={533}
         className={styles.profileImage}
         loading="eager"
-        sizes="260px"
+        sizes="(min-width: 900px) 320px, 260px"
       />
 
       <div className={styles.intro}>
         <p>
-          <b>Anthony Freay</b> (he/they) is a <b>New York</b> photographer with an
-          appreciation for fleeting, once-in-a-lifetime moments.
-        </p>
-
-        <p>
-          He works closely with clients to create honest, clean and exciting
-          imagery.
+          <b>Anthony Freay</b> (he/they) is a <b>New York</b>-based photographer who
+          delivers clean, <span className="whitespace-nowrap">color-accurate</span>,
+          true-to-life photos.
         </p>
 
         <p>Now booking. Use the form or reach out by email.</p>
