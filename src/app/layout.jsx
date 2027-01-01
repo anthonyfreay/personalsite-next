@@ -47,7 +47,7 @@ export const metadata = {
         url: DEFAULT_IMAGE_ABS,
         width: 1200,
         height: 630,
-        alt: 'Anthony Freay — Photographer & Software Engineer',
+        alt: 'Anthony Freay — Photographer',
       },
     ],
     siteName: 'Anthony Freay',

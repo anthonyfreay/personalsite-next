@@ -12,9 +12,8 @@ import {
 
 // The link preview (Messages, Slack, social cards) is deliberately not a single
 // photograph: the work spans genres, so the card is a screenshot of /work.
-// Its title says what the site is, where the tab title (SITE_TITLE) also names
-// the engineering side.
-//
+// Its title says what the site is, where the tab title (SITE_TITLE) leads with
+// the name.
 const SHARE_TITLE = shareTitle('NYC Photographer');
 const SHARE_IMAGE = `${SITE_URL}/covers/home_og.jpg`;
 
@@ -47,9 +46,9 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <h1 className="sr-only">Anthony Freay | Photographer & Software Engineer</h1>
+      <h1 className="sr-only">Anthony Freay | Photographer</h1>
       <p className="sr-only">
-        Anthony Freay is a photographer, software engineer, and designer based in New York, NY.
+        Anthony Freay is a photographer based in New York, NY.
         His work focuses on collaboration and attention to detail to create clean, authentic
         imagery. This portfolio collects live music and concert photography, black and white
         work, portraits, travel and street scenes, automotive photography, and event coverage
