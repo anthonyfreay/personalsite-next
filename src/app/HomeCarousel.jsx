@@ -380,8 +380,9 @@ export default function HomeCarousel({ photos }) {
           data-carousel
           style={{
             // Short windows give up photo height so the footer stays clear of it.
-            // The stylesheet zeroes the room where there is no footer.
-            '--frame-height': `min(${FRAME_HEIGHT_VH}dvh, 100dvh - var(--footer-room, 9rem))`,
+            // The stylesheet zeroes the room where there is no footer, and on
+            // upright screens also caps the height so the next photo shows.
+            '--frame-height': `min(${FRAME_HEIGHT_VH}dvh, 100dvh - var(--footer-room, 9rem), var(--peek-limit, 100dvh))`,
             '--frame-max-width-landscape': `${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw`,
             '--frame-max-width-portrait': `${FRAME_MAX_WIDTH_PORTRAIT_VW}vw`,
           }}
