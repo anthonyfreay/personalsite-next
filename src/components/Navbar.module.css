@@ -42,7 +42,7 @@
 
 /*
   Matching thin rounded rectangles. The link is 44px tall so it is easy to hit; the box
-  drawn by ::before is only 30px.
+  drawn by ::before is smaller: 30px, or 36px on large phones.
 */
 .homeContactButton,
 .homeEnterButton {

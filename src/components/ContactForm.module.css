@@ -31,7 +31,8 @@
   background-color: var(--mainColorDark);
   color: var(--mainColorLight);
   border: none;
-  /* Same height, weight and corners as the home page's buttons. */
+  /* Weight and corners of the home page's buttons; 44px tall, like their tap
+     area, so taller than the box they draw. */
   height: 2.75rem;
   padding: 0 20px;
   border-radius: 8px;
@@ -63,7 +64,7 @@
   column-gap: 12px;
 }
 
-@media only screen and (max-width: 399.99999px) {
+@media only screen and (max-width: 399.98px) {
   .row {
     grid-template-columns: 1fr;
   }

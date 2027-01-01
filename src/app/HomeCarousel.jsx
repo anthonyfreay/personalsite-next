@@ -44,7 +44,9 @@ const describeFrame = (photo) => {
     // portrait layout sizes it by width (capped by height). Both bounds are in
     // `sizes` so the browser's pick matches what the CSS will render.
     sizes: [
-      `(orientation: portrait) min(${FRAME_MAX_WIDTH_PORTRAIT_VW}vw, ${heightBound})`,
+      // Upright screens also cap the height so the next photo peeks: keep in
+      // step with --peek-limit in the CSS.
+      `(orientation: portrait) min(${FRAME_MAX_WIDTH_PORTRAIT_VW}vw, ${heightBound}, calc((80vh - 7.5rem) * ${ratio.toFixed(4)}))`,
       `min(${FRAME_MAX_WIDTH_LANDSCAPE_VW}vw, ${heightBound})`,
     ].join(', '),
   };

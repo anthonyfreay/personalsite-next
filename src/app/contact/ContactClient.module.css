@@ -26,7 +26,7 @@
   also reserves the right space before the file has loaded.
 */
 .profileImage {
-  --max-height: 35dvh;
+  --max-height: 35svh;
   width: min(100%, var(--max-height) * 3 / 4);
   height: auto;
   aspect-ratio: 3 / 4;
@@ -44,7 +44,7 @@
 /* A small phone held sideways is too short for the 35% cap. */
 @media only screen and (max-width: 699.98px) and (orientation: landscape) {
   .profileImage {
-    --max-height: 70dvh;
+    --max-height: 70svh;
   }
 }
 

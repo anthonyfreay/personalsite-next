@@ -18,7 +18,7 @@ export default function ContactClient() {
         width={400}
         height={533}
         className={styles.profileImage}
-        priority
+        loading="eager"
         sizes="260px"
       />
 
