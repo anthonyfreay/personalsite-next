@@ -35,6 +35,7 @@
 .intro {
   /* Apple's body size: 17pt. */
   font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 .intro p + p {
@@ -79,5 +80,12 @@
 
   .intro {
     grid-area: intro;
+  }
+}
+
+/* Room for a wider bio. Narrower side-by-side screens keep 260px for the form's sake. */
+@media only screen and (min-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 480px) 320px;
   }
 }

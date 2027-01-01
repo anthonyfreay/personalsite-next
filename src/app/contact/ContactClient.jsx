@@ -19,7 +19,7 @@ export default function ContactClient() {
         height={533}
         className={styles.profileImage}
         loading="eager"
-        sizes="260px"
+        sizes="(min-width: 900px) 320px, 260px"
       />
 
       <div className={styles.intro}>
