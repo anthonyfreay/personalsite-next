@@ -58,7 +58,10 @@
   isolation: isolate;
   font-weight: 500;
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: 1rem;
+  /* Caps like the rest of the navbar; the italic is deliberate. */
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--mainColorDark);
   white-space: nowrap;
   transition: opacity 0.3s ease-out;
@@ -490,6 +493,15 @@
   }
 }
 
+/* Narrow windows: the boxes are too small for the full size caps. */
+@media only screen and (min-width: 471px) and (max-width: 540px) {
+  .homeContactButton,
+  .homeEnterButton {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+}
+
 /*
   Upright phones. The name moves in and shrinks on every page, so it does not
   jump between / and /work. The buttons narrow to fit beside it, with room to
@@ -520,7 +532,8 @@
   .homeContactButton,
   .homeEnterButton {
     width: min(3.75rem, (100vw - 255px) / 2);
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
   }
 }
 
@@ -529,12 +542,25 @@
   .homeContactButton,
   .homeEnterButton {
     width: 5rem;
-    font-size: 0.9375rem;
+    font-size: 0.8125rem;
   }
 
   .homeContactButton::before,
   .homeEnterButton::before {
     inset: 4px 0;
+  }
+}
+
+/* Smaller phones: a smaller name, so the caps get wider boxes and still clear it. */
+@media only screen and (max-width: 429px) {
+  .brand,
+  .homeBrand {
+    font-size: 1.45rem;
+  }
+
+  .homeContactButton,
+  .homeEnterButton {
+    width: min(4.5rem, (100vw - 250px) / 2);
   }
 }
 
